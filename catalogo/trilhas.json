@@ -1,0 +1,292 @@
+[
+  {
+    "id": "estruturas",
+    "nome": "Projetos de estruturas",
+    "descricao": "Concepção, critérios, memória de cálculo e detalhamento do sistema resistente.",
+    "insumos": {
+      "EST-BASE": "Arquitetura, geometria de referência e condicionantes de uso",
+      "EST-SOLO": "Dados geotécnicos, fundações existentes e restrições do terreno",
+      "EST-INTERFACES": "Ações informadas, equipamentos, reservas e interfaces"
+    },
+    "entregaveis": [
+      {
+        "id": "EST-MEM",
+        "titulo": "Memória de cálculo estrutural",
+        "insumos": ["EST-BASE", "EST-SOLO", "EST-INTERFACES"],
+        "secoes": {
+          "Sistema e condições de contorno": "Identifique o sistema, vínculos, geometrias, dados de fundação e hipóteses adotadas. Separe o confirmado do que depende de validação.",
+          "Ações, combinações e critérios": "Registre origem, unidade e revisão de cada dado, referências adotadas e critérios de verificação.",
+          "Modelo, resultados e verificações": "Relacione a versão do modelo, evidências, resultados determinantes e verificações efetuadas pelo responsável.",
+          "Limites e reflexos no detalhamento": "Identifique condições de uso, verificações em aberto e os desenhos vinculados."
+        }
+      },
+      {
+        "id": "EST-PRANCHAS",
+        "titulo": "Pranchas e detalhamento estrutural",
+        "insumos": ["EST-BASE", "EST-SOLO", "EST-INTERFACES"],
+        "secoes": {
+          "Índice de pranchas": "Liste identificador, formato, finalidade e revisão de cada prancha ou modelo.",
+          "Detalhes e especificações": "Aponte ligações, materiais, elementos especiais, notas e tolerâncias definidos no projeto.",
+          "Interfaces para coordenação": "Localize reservas, furações, apoios e conexões com fundações, arquitetura ou sistemas."
+        }
+      }
+    ]
+  },
+  {
+    "id": "instalacoes",
+    "nome": "Projetos de instalações",
+    "descricao": "Sistemas prediais ou industriais e sua integração com espaço, estrutura e operação.",
+    "insumos": {
+      "INS-BASE": "Plantas, modelo ou cadastro de referência e espaços técnicos",
+      "INS-DEMANDA": "Programa de uso, pontos, demandas e dados dos equipamentos",
+      "INS-CONEXOES": "Condições de conexão, utilidades existentes e interfaces"
+    },
+    "entregaveis": [
+      {
+        "id": "INS-MEM",
+        "titulo": "Memorial e dimensionamento das instalações",
+        "insumos": ["INS-BASE", "INS-DEMANDA", "INS-CONEXOES"],
+        "secoes": {
+          "Sistemas e limites": "Delimite os sistemas contratados, pontos de conexão e condições operacionais.",
+          "Demanda, critérios e verificação": "Vincule entradas, critérios e resultados aos dados recebidos e às revisões efetivamente usadas.",
+          "Seleção, especificação e testes": "Registre dados de equipamentos, materiais e condições de verificação previstas no escopo."
+        }
+      },
+      {
+        "id": "INS-PRANCHAS",
+        "titulo": "Desenhos, diagramas e detalhes de instalações",
+        "insumos": ["INS-BASE", "INS-DEMANDA", "INS-CONEXOES"],
+        "secoes": {
+          "Registro de peças": "Identifique plantas, diagramas, detalhes ou modelos e as respectivas revisões.",
+          "Pontos de atenção": "Indique traçados, reservas, acessos de manutenção, suportação e cruzamentos que pedem coordenação.",
+          "Coerência documental": "Cruze identificadores de equipamentos, circuitos, trechos ou pontos com memorial e listas."
+        }
+      }
+    ]
+  },
+  {
+    "id": "infraestrutura",
+    "nome": "Projetos de infraestrutura",
+    "descricao": "Implantação, redes, drenagem, terraplenagem e interfaces externas.",
+    "insumos": {
+      "INF-TOPO": "Levantamento topográfico, referência de coordenadas e cotas",
+      "INF-COND": "Condições do terreno, dados de rede existente e restrições",
+      "INF-CONECT": "Pontos de conexão, implantação e faseamento de referência"
+    },
+    "entregaveis": [
+      {
+        "id": "INF-MEM",
+        "titulo": "Memorial e verificações de infraestrutura",
+        "insumos": ["INF-TOPO", "INF-COND", "INF-CONECT"],
+        "secoes": {
+          "Recorte e solução": "Declare quais sistemas e trechos fazem parte do trabalho e indique as alternativas estudadas.",
+          "Bases e verificações": "Vincule terreno, parâmetros, cenários de operação e resultados às respectivas fontes.",
+          "Condicionantes de execução": "Registre conexões, interferências, restrições de faseamento e informações ainda necessárias."
+        }
+      },
+      {
+        "id": "INF-PRANCHAS",
+        "titulo": "Implantação, perfis e detalhes de infraestrutura",
+        "insumos": ["INF-TOPO", "INF-COND", "INF-CONECT"],
+        "secoes": {
+          "Cadastro de peças": "Liste implantações, perfis, seções ou modelos com suas revisões e referências de coordenadas.",
+          "Encontros e transições": "Localize cotas, pontos de conexão, travessias, interfaces com edificações e com redes existentes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "revisao-tecnica",
+    "nome": "Revisão técnica de projetos",
+    "descricao": "Conferência delimitada de peças de projeto de uma ou mais disciplinas.",
+    "insumos": {
+      "REV-PECAS": "Peças, memoriais e modelos a revisar, com autoria e revisão",
+      "REV-CRITERIOS": "Escopo de revisão, critérios e documentos de referência"
+    },
+    "entregaveis": [
+      {
+        "id": "REV-REL",
+        "titulo": "Relatório de revisão técnica",
+        "insumos": ["REV-PECAS", "REV-CRITERIOS"],
+        "secoes": {
+          "Escopo e cobertura": "Enumere as peças e revisões analisadas. Declare o que não entrou na revisão.",
+          "Achados localizados": "Identifique peça, posição, evidência, critério, impacto e encaminhamento de cada observação.",
+          "Retornos e limites": "Registre as respostas e novas revisões efetivamente conferidas. Diferencie análise, correção do autor e aceite."
+        }
+      }
+    ]
+  },
+  {
+    "id": "compatibilizacao",
+    "nome": "Coordenação e compatibilização",
+    "descricao": "Controle de interfaces entre disciplinas e de revisões de referência.",
+    "insumos": {
+      "BIM-BASE": "Inventário das disciplinas, modelos, desenhos e revisões",
+      "BIM-CRITERIOS": "Coordenadas, tolerâncias, responsabilidades e escopo de verificação"
+    },
+    "entregaveis": [
+      {
+        "id": "BIM-MATRIZ",
+        "titulo": "Matriz de interfaces e interferências",
+        "insumos": ["BIM-BASE", "BIM-CRITERIOS"],
+        "secoes": {
+          "Base da rodada": "Liste arquivos, revisões, disciplinas, combinações verificadas e exclusões.",
+          "Registro por interferência": "Para cada ID, registre local ou vista, disciplinas, evidência, impacto, responsável e ação.",
+          "Reverificação": "Vincule resposta, peça corrigida e revisão conferida. Não dê uma interface como fechada só porque chegou novo arquivo."
+        }
+      },
+      {
+        "id": "BIM-REL",
+        "titulo": "Relatório de compatibilização",
+        "insumos": ["BIM-BASE", "BIM-CRITERIOS"],
+        "secoes": {
+          "Cobertura e critérios da rodada": "Informe o conjunto comparado, método, limitações e o que não foi verificável.",
+          "Decisões e encaminhamentos": "Sintetize interfaces críticas, decisões tomadas, pendências e bases a usar na rodada seguinte."
+        }
+      }
+    ]
+  },
+  {
+    "id": "orcamento",
+    "nome": "Quantitativos e orçamento",
+    "descricao": "Vínculo entre projeto, critério de medição, quantidade e fonte de preço.",
+    "insumos": {
+      "ORC-BASE": "Projeto e escopo base com respectivas revisões",
+      "ORC-MEDICAO": "Estrutura de itens e critérios de medição",
+      "ORC-PRECOS": "Referências de preços, localidade e data-base"
+    },
+    "entregaveis": [
+      {
+        "id": "ORC-QTD",
+        "titulo": "Quantitativos e memória de medição",
+        "insumos": ["ORC-BASE", "ORC-MEDICAO"],
+        "secoes": {
+          "Rastreio por item": "Para cada código, informe serviço, unidade, quantidade, fórmula ou critério, local e documento de origem.",
+          "Exclusões e conferências": "Identifique o que ficou de fora e confira unidades, sobreposição e limites de medição."
+        }
+      },
+      {
+        "id": "ORC-PLAN",
+        "titulo": "Planilha orçamentária e memória de critérios",
+        "insumos": ["ORC-BASE", "ORC-MEDICAO", "ORC-PRECOS"],
+        "secoes": {
+          "Data-base e referência": "Para cada fonte, anote localidade, competência, código ou cotação e respectivos critérios de adoção.",
+          "Composições e custos": "Vincule preço unitário, insumos, encargos, fatores e despesas indiretas quando previstos no escopo.",
+          "Consolidação e sensibilidade": "Registre total por etapa, rodadas de conferência, exclusões e incertezas que afetam o uso."
+        }
+      }
+    ]
+  },
+  {
+    "id": "inspecao",
+    "nome": "Inspeção e diagnóstico",
+    "descricao": "Registro localizado de condições observadas, análise e recomendações.",
+    "insumos": {
+      "VST-OBJETO": "Identificação do objeto, finalidade e limites de acesso",
+      "VST-CAMPO": "Registros de vistoria, imagens, relatos e medições disponíveis"
+    },
+    "entregaveis": [
+      {
+        "id": "VST-REL",
+        "titulo": "Relatório de inspeção",
+        "insumos": ["VST-OBJETO", "VST-CAMPO"],
+        "secoes": {
+          "Objeto, data e cobertura": "Informe a data, os ambientes vistos, as restrições de acesso e o método empregado.",
+          "Observações e evidências": "Localize cada ocorrência, vincule a evidência e separe a observação de interpretações ou relatos.",
+          "Hipóteses e limites": "Diferencie hipótese, evidência que a sustenta e investigação que ainda pode confirmá-la.",
+          "Recomendações": "Indique prioridades, ações ou verificações adicionais coerentes com a finalidade e cobertura do exame."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pericia",
+    "nome": "Perícia e assistência técnica",
+    "descricao": "Rastreabilidade de evidências, método e respostas aos quesitos técnicos.",
+    "insumos": {
+      "PER-ESCOPO": "Objeto, papel técnico, quesitos e documentos de referência",
+      "PER-EVID": "Evidências documentais e de campo com origem identificada"
+    },
+    "entregaveis": [
+      {
+        "id": "PER-PARECER",
+        "titulo": "Laudo ou parecer técnico",
+        "insumos": ["PER-ESCOPO", "PER-EVID"],
+        "secoes": {
+          "Papel, objeto e quesitos": "Declare o papel exercido, a finalidade e as perguntas técnicas a responder.",
+          "Inventário de evidências": "Identifique autoria, data, fonte e limitações. Distinga documento de terceiro, relato e observação própria.",
+          "Método, hipóteses e análise": "Explique o caminho de cada evidência à conclusão e trate hipóteses alternativas quando pertinentes.",
+          "Resposta e alcance": "Responda aos quesitos dentro da matéria técnica e declare o que não pôde ser concluído."
+        }
+      }
+    ]
+  },
+  {
+    "id": "avaliacao-imoveis",
+    "nome": "Avaliação de imóveis",
+    "descricao": "Documentação de finalidade, data-base, método e evidências de mercado.",
+    "insumos": {
+      "AVA-OBJETO": "Identificação do imóvel, documentação, finalidade e data-base",
+      "AVA-VISTORIA": "Dados da vistoria ou limites assumidos",
+      "AVA-AMOSTRA": "Dados de mercado ou outras evidências adotadas"
+    },
+    "entregaveis": [
+      {
+        "id": "AVA-LAUDO",
+        "titulo": "Laudo de avaliação de imóvel",
+        "insumos": ["AVA-OBJETO", "AVA-VISTORIA", "AVA-AMOSTRA"],
+        "secoes": {
+          "Objeto, finalidade e data-base": "Delimite o imóvel ou direito, a pergunta de valor, a data de referência e o uso do trabalho.",
+          "Caracterização e evidências": "Identifique atributos observados, fontes, qualidade da amostra e lacunas de acesso ou documentação.",
+          "Método e tratamento dos dados": "Justifique a escolha, registre o tratamento efetivamente feito e as limitações.",
+          "Resultado e condições de uso": "Vincule o resultado à data-base, método e pressupostos que condicionam sua validade."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seguranca-trabalho",
+    "nome": "Segurança do trabalho",
+    "descricao": "Estrutura para documentação de SST e acompanhamento de controles.",
+    "insumos": {
+      "SST-ATIV": "Atividades, ambientes, frentes e grupos de trabalhadores",
+      "SST-EVID": "Levantamentos, registros de exposição e controles existentes",
+      "SST-ESCOPO": "Documento solicitado, finalidade e limites da contratação"
+    },
+    "entregaveis": [
+      {
+        "id": "SST-DOC",
+        "titulo": "Documento técnico de segurança do trabalho",
+        "insumos": ["SST-ATIV", "SST-EVID", "SST-ESCOPO"],
+        "secoes": {
+          "Atividades e condições analisadas": "Descreva o recorte real da operação, ambientes, atividades e limites de observação.",
+          "Riscos, exposições e controles": "Vincule caracterização e evidência a cada atividade. Distinga controle implantado de controle proposto.",
+          "Ações e registros": "Organize medidas, responsáveis, prazos e evidências de acompanhamento conforme o objeto."
+        }
+      }
+    ]
+  },
+  {
+    "id": "obras-publicas",
+    "nome": "Análise técnica de obras públicas",
+    "descricao": "Organização de critérios, eventos e evidências para licitações ou contratos de obra.",
+    "insumos": {
+      "PUB-BASE": "Edital ou contrato, anexos, marcos e revisões de referência",
+      "PUB-EVENTOS": "Registros datados, comunicações e documentos do evento em análise",
+      "PUB-MED": "Projetos, planilhas, medições ou cronogramas afetados"
+    },
+    "entregaveis": [
+      {
+        "id": "PUB-NOTA",
+        "titulo": "Nota técnica de licitação ou contrato de obra",
+        "insumos": ["PUB-BASE", "PUB-EVENTOS", "PUB-MED"],
+        "secoes": {
+          "Pergunta e recorte contratual": "Delimite a decisão e o período. Identifique as regras, documentos de referência e versões consideradas.",
+          "Linha do tempo ou matriz de exigências": "Vincule fatos e datas às fontes. Na análise de edital, registre os critérios e evidências de atendimento.",
+          "Impacto e memória de apuração": "Relacione eventos, quantidades, prazos ou custos com a base documental. Declare lacunas e hipóteses.",
+          "Conclusão técnica": "Indique o que a evidência sustenta, o que permanece indeterminado e as verificações necessárias."
+        }
+      }
+    ]
+  }
+]

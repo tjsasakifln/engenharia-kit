@@ -1,0 +1,28 @@
+{
+  "name": "@confenge/engenharia-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CLI para iniciar, documentar e revisar trabalhos de engenharia",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "engenharia-kit": "./bin/engenharia-kit.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node exemplos/galpao.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "catalogo/",
+    "modelos/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CONFENGE/engenharia-kit.git"
+  }
+}
