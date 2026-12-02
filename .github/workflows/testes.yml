@@ -19,4 +19,14 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-      - run: npm pack --dry-run
+      - name: Instalar o pacote distribuível sem rede
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/engenharia-kit/execucao"
+          pacote=$(npm pack --silent --pack-destination "$RUNNER_TEMP/engenharia-kit")
+          pacote="$RUNNER_TEMP/engenharia-kit/$pacote"
+          cd "$RUNNER_TEMP/engenharia-kit/execucao"
+          npx --offline --yes --package "$pacote" engenharia-kit init verificado --trilhas estruturas,compatibilizacao
+          npx --offline --yes --package "$pacote" engenharia-kit producao iniciar --dir verificado
+          test -f verificado/gestao/plano-emissao.json

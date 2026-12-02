@@ -1,4 +1,11 @@
 /pacotes/
-/insumos/arquivos/
+/emissoes/
+/engenharia.json
+/.engenharia/
+/gestao/
+/insumos/*
+!/insumos/README.md
+/entregaveis/*
+!/entregaveis/README.md
 /.engenharia-tmp-*
 .DS_Store

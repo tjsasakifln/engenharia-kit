@@ -2,14 +2,14 @@
 
 Um instalador de trabalhos de engenharia para a CONFENGE. Escolha as trilhas do contrato e receba um espaço de trabalho com escopo inicial, inventário de insumos, roteiros de produção, registro de decisões e um fluxo pronto para usar com assistentes.
 
-O dado central é `engenharia.json`. Ele liga cada entregável aos insumos que o sustentam. Ao registrar uma conferência, o kit fixa as referências dos insumos e o SHA-256 do arquivo. Se a base ou o arquivo mudar, `check` pede uma nova conferência.
+Há dois fluxos. `engenharia.json` organiza rascunhos e conferências documentais para uso interno. `producao` controla o aceite de escopo, a revisão técnica por requisito e a autorização de um conjunto exato de arquivos. **Pacote interno não é emissão.** O kit registra e verifica os controles definidos pela equipe. Não dimensiona, não decide a aplicabilidade normativa e não substitui o responsável técnico.
 
 ## Começar pelo terminal
 
-Requer Node.js 22 ou superior. O pacote não tem dependências de execução e não está publicado no npm. Use o Git autenticado no repositório privado (por exemplo, `gh auth login` e `gh auth setup-git`) ou um pacote local `.tgz`.
+Requer Node.js 22.13 ou superior. O pacote usa ferramentas nativas do Node.js, inclusive SQLite para serializar escritas da CLI. Não está publicado no npm. Use o Git autenticado no repositório privado (por exemplo, `gh auth login` e `gh auth setup-git`) ou um pacote local `.tgz`.
 
 ```sh
-KIT='git+https://github.com/CONFENGE/engenharia-kit.git#v0.1.0'
+KIT='git+https://github.com/CONFENGE/engenharia-kit.git#v0.2.0'
 npx --yes --package "$KIT" engenharia-kit trilhas
 npx --yes --package "$KIT" engenharia-kit init galpao-demo \
   --nome "Galpão demonstrativo" \
@@ -28,7 +28,8 @@ Cada trabalho recebe um `AGENTS.md` e a skill `engenharia` em `.agents/skills/` 
 
 1. **Triar.** Ajuste finalidade, fase, peças e exclusões em `engenharia.json` e detalhe o recorte em `gestao/escopo.md`. Confira o que está pendente com `status`.
 2. **Produzir.** Registre as bases em `registrar-insumo`, elabore a partir dos roteiros em `modelos/` e salve as peças em `entregaveis/`. Registre decisões, verifique interfaces e use `dispensar` para o que não faz parte do escopo.
-3. **Conferir e montar.** Após a conferência técnica, registre quem a fez, quando e para qual arquivo. `check` aponta lacunas. `pacote` copia as peças aptas e fixa suas versões num manifesto local. O kit não dimensiona, valida normas, autentica revisores, assina documentos ou formaliza a emissão.
+3. **Conferir para uso interno.** Registre a conferência declarada. `check` aponta lacunas, arquivos alterados e mudanças nas bases locais. `pacote` monta um retrato interno, com o status de autorização sempre falso. `verificar-pacote` verifica a pasta resultante.
+4. **Controlar a produção.** No trabalho criado, execute `engenharia-kit producao iniciar`. Configure o escopo, os requisitos, as evidências e o registro independente de confiança. As decisões assinadas são necessárias para montar a saída autorizada do modo operacional. [Guia de operação](docs/operacao.md)
 
 ### Comandos
 
@@ -40,8 +41,10 @@ Cada trabalho recebe um `AGENTS.md` e a skill `engenharia` em `.agents/skills/` 
 | `registrar-insumo <id> --origem … --rev … --referencia …` | Identifica a fonte usada. A referência não é baixada nem inspecionada pela CLI. |
 | `registrar-revisao <id> --arquivo … --rev … --responsavel … --revisor … --data AAAA-MM-DD` | Registra uma conferência efetuada pela equipe e fixa os bytes e a base da peça. |
 | `dispensar <id> --motivo …` | Marca um insumo ou entregável como fora do escopo com justificativa. |
-| `check [--json]` | Retorna 1 se houver inconsistências ou pendências que impeçam montar o pacote. |
-| `pacote <código>` | Monta `pacotes/<código>/` com as cópias, hashes e referências. Não substitui um pacote existente. |
+| `check [--json]` | Prontidão documental interna. Retorna 1 com pendências ou inconsistências. `aptoEmissao` é sempre falso neste comando. |
+| `pacote <código>` | Monta `pacotes/<código>/` em área intermediária verificada. Não substitui um pacote existente. |
+| `verificar-pacote <código> [--hash …]` | Compara artefatos e manifesto. O selo, se fornecido de fonte independente, é comparado à versão esperada. |
+| `producao --help` | Acessa as etapas controladas, verificação independente e histórico de remessa, substituição e revogação. |
 | `atualizar` | Sincroniza somente as cópias gerenciadas da skill. Preserva alterações locais, manifesto, modelos, insumos e entregas. |
 
 Use `--dir` para indicar a pasta do trabalho. Em `init` ele indica a pasta-pai, que deve existir.
@@ -67,14 +70,17 @@ Ao resolver, faça `estado` igual a `resolvida` e preencha `evidencia` com o reg
 
 As 11 trilhas iniciais incluem estruturas, instalações, infraestrutura, revisão técnica, compatibilização, orçamento, inspeção, perícia, avaliação de imóveis, segurança do trabalho e obras públicas. Elas adaptam os tipos de entrega descritos pela CONFENGE a roteiros executáveis. Não incluem dados de clientes nem um método técnico obrigatório. [Entregas de engenharia da CONFENGE](https://confenge.com.br/entregas/), [Projetos de engenharia](https://confenge.com.br/projetos/), [Serviços para obras públicas](https://confenge.com.br/servicos-obras-publicas/).
 
-Para adicionar uma trilha, inclua uma entrada em [catalogo/trilhas.json](catalogo/trilhas.json) com ID, descrição, insumos e seções por entregável. Os IDs de peças e insumos devem ser únicos no catálogo. Os modelos gerados pertencem ao trabalho. Atualizar o kit não redefine um escopo em curso.
+O [catálogo de aceite](catalogo/aceite.json) define os campos estruturados, dependências, comparações mínimas e pontos de revisão humana das 16 peças. Os subperfis só são operacionais quando constam no registro independente de confiança. Normas, jurisdição, vigência e requisitos são decididos no projeto e vinculados ao conjunto aprovado.
+
+Para adicionar uma trilha, registre o modelo em [catalogo/trilhas.json](catalogo/trilhas.json), os controles em [catalogo/aceite.json](catalogo/aceite.json) e acrescente casos positivos e negativos à suíte. Os modelos gerados pertencem ao trabalho. Atualizar o kit não redefine um escopo em curso.
 
 ## Desenvolvimento
 
 ```sh
 npm test
 npm run demo
+npm run demo:producao
 npm pack
 ```
 
-A demonstração monta o fluxo de um galpão inteiramente fictício, da triagem ao pacote, em uma pasta temporária ou na pasta-pai indicada por `npm run demo -- /caminho/existente`. Os registros e arquivos são apenas exemplos de uso da CLI.
+As demonstrações usam um galpão inteiramente fictício, em uma pasta temporária ou na pasta-pai indicada após `--`. A demonstração de produção usa chaves descartáveis e ambiente `ensaio`, que nunca indica aptidão operacional. A [matriz de regressão](docs/aceite-da-auditoria.md) liga as correções aos casos da auditoria original.

@@ -1,0 +1,113 @@
+{
+  "versao": 1,
+  "perfis": {
+    "estruturas": ["concreto", "aco", "fundacoes", "existente", "outro-delimitado"],
+    "instalacoes": ["eletrica", "hidrossanitario", "incendio", "climatizacao", "outro-delimitado"],
+    "infraestrutura": ["drenagem", "saneamento", "viario", "terraplenagem", "outro-delimitado"],
+    "revisao-tecnica": ["disciplina", "multidisciplinar"],
+    "compatibilizacao": ["bim-coordenacao", "documental"],
+    "orcamento": ["privado", "referencial-publico"],
+    "inspecao": ["predial", "recebimento", "diagnostico", "outro-delimitado"],
+    "pericia": ["laudo-pericial", "parecer-da-parte", "extrajudicial"],
+    "avaliacao-imoveis": ["urbano", "outro-delimitado"],
+    "seguranca-trabalho": ["pgr", "inventario", "plano-acao", "outro-documento-delimitado"],
+    "obras-publicas": ["edital", "medicao-glosa", "aditivo", "prazo", "reequilibrio", "outro-delimitado"]
+  },
+  "pecas": {
+    "EST-MEM": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"modelo": "texto", "bases": "lista", "acoes": "lista", "verificacoes": "lista", "geometriaAdotada": "texto", "geometriaCalculada": "texto"},
+      "iguais": [["geometriaAdotada", "geometriaCalculada"]],
+      "revisao": "Examinar hipóteses, ações, idealização, verificações determinantes e ligação entre resultados e sistema resistente."
+    },
+    "EST-PRANCHAS": {
+      "formato": "pdf", "dependeDe": ["EST-MEM"],
+      "campos": {"folhas": "lista", "modelos": "lista", "apoiosPrancha": "lista", "apoiosMemoria": "lista"},
+      "iguais": [["apoiosPrancha", "apoiosMemoria"]],
+      "revisao": "Conferir executabilidade, ligações, detalhes e consistência com memória, modelo e interfaces."
+    },
+    "INS-MEM": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"subsistema": "texto", "pontoEntrega": "texto", "basesDemanda": "lista", "condicoesCadastro": "lista", "condicoesDimensionamento": "lista"},
+      "iguais": [["condicoesCadastro", "condicoesDimensionamento"]],
+      "revisao": "Conferir dados e critérios do subsistema, integração, condições operacionais e atendimento à autoridade aplicável."
+    },
+    "INS-PRANCHAS": {
+      "formato": "pdf", "dependeDe": ["INS-MEM"],
+      "campos": {"folhas": "lista", "tagsPlanta": "lista", "tagsDiagrama": "lista", "interfaces": "lista"},
+      "iguais": [["tagsPlanta", "tagsDiagrama"]],
+      "revisao": "Conferir encaminhamento, acessos, reservas, suportação e coerência com as listas e demais peças."
+    },
+    "INF-MEM": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"baseTopografica": "texto", "cenarios": "lista", "pontosEstudados": "lista", "pontosNaConclusao": "lista"},
+      "subconjuntos": [["pontosNaConclusao", "pontosEstudados"]],
+      "revisao": "Examinar o alcance dos cenários, método e condicionantes de implantação e de licenciamento."
+    },
+    "INF-PRANCHAS": {
+      "formato": "pdf", "dependeDe": ["INF-MEM"],
+      "campos": {"datum": "texto", "folhas": "lista", "nosECotasPlanta": "lista", "nosECotasPerfil": "lista"},
+      "iguais": [["nosECotasPlanta", "nosECotasPerfil"]],
+      "revisao": "Conferir cotas, encontros, coordenadas comparadas sob regra declarada, perfil e condições de execução."
+    },
+    "REV-REL": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"revisoesExaminadas": "lista", "revisoesEmFechamentos": "lista-opcional", "criteriosExame": "lista", "localizadores": "lista"},
+      "subconjuntos": [["revisoesEmFechamentos", "revisoesExaminadas"]],
+      "revisao": "Verificar cobertura, severidade e suficiência das evidências de fechamento sem confundir revisão com autoria."
+    },
+    "BIM-MATRIZ": {
+      "formato": "csv", "dependeDe": ["EST-PRANCHAS", "INS-PRANCHAS", "INF-PRANCHAS"],
+      "campos": {"modelos": "lista", "pares": "lista", "criterioCoordenadas": "texto", "criterioTolerancias": "texto", "revisoesConferidas": "lista", "revisoesEmFechamentos": "lista-opcional"},
+      "subconjuntos": [["revisoesEmFechamentos", "revisoesConferidas"]],
+      "revisao": "Examinar posições, falsos positivos, cobertura e atualidade da evidência que encerra cada interferência."
+    },
+    "BIM-REL": {
+      "formato": "pdf", "dependeDe": ["BIM-MATRIZ"],
+      "campos": {"modelosDaRodada": "lista", "modelosNoRelatorio": "lista", "pares": "lista", "limites": "texto"},
+      "subconjuntos": [["modelosNoRelatorio", "modelosDaRodada"]],
+      "revisao": "Verificar o que foi compatibilizado, limites, exclusões e impactos não geométricos."
+    },
+    "ORC-QTD": {
+      "formato": "csv", "dependeDe": ["EST-PRANCHAS", "INS-PRANCHAS", "INF-PRANCHAS"],
+      "campos": {"itens": "lista", "itensUnidadesProjeto": "lista", "itensUnidadesMedicao": "lista", "criteriosMedicao": "lista"},
+      "iguais": [["itensUnidadesProjeto", "itensUnidadesMedicao"]],
+      "revisao": "Conferir memória de medição, conversões justificadas, sobreposição, omissões e limitações."
+    },
+    "ORC-PLAN": {
+      "formato": "xlsx", "dependeDe": ["ORC-QTD"],
+      "campos": {"dataBase": "data", "dataCustosConciliada": "data", "localidade": "texto", "codigosFontes": "lista", "regimePrecos": "texto"},
+      "iguais": [["dataBase", "dataCustosConciliada"]],
+      "revisao": "Conferir recálculo, fórmulas e fontes, composições, encargos, BDI e adequação ao regime aplicável."
+    },
+    "VST-REL": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"dataVistoria": "data", "areasVistas": "lista", "areasComConclusaoDireta": "lista-opcional", "rastreioAchados": "lista-opcional", "limites": "texto"},
+      "subconjuntos": [["areasComConclusaoDireta", "areasVistas"]],
+      "revisao": "Distinguir áreas inacessíveis, observações, relatos e hipóteses e decidir sobre necessidade de investigação."
+    },
+    "PER-PARECER": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"papel": "texto", "papelDocumento": "texto", "quesitos": "lista", "evidenciasOriginais": "lista", "limites": "texto"},
+      "iguais": [["papel", "papelDocumento"]],
+      "revisao": "Verificar designação/contratação, cadeia de evidências, método, quesitos e limites do papel exercido."
+    },
+    "AVA-LAUDO": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"dataBase": "data", "identificacaoBem": "texto", "amostraIds": "lista", "metodo": "texto", "finalidade": "texto"},
+      "revisao": "Verificar identificação e independência de comparáveis, adequação da amostra, método e alcance do resultado."
+    },
+    "SST-DOC": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"tipoDocumento": "texto", "estabelecimento": "texto", "atividades": "lista", "medidasDeclaradasImplantadas": "lista-opcional", "medidasComEvidenciaImplantacao": "lista-opcional"},
+      "subconjuntos": [["medidasDeclaradasImplantadas", "medidasComEvidenciaImplantacao"]],
+      "revisao": "Examinar caracterização de perigos e exposição, competência e distinção entre medida proposta e implantada."
+    },
+    "PUB-NOTA": {
+      "formato": "pdf", "dependeDe": [],
+      "campos": {"regime": "texto", "instrumentos": "lista", "eventoEvidenciadoEm": "data", "eventoConsideradoEm": "data", "rastreioApuracao": "lista"},
+      "iguais": [["eventoEvidenciadoEm", "eventoConsideradoEm"]],
+      "revisao": "Examinar nexo técnico, finalidade, instrumentos e versões e separar análise técnica da decisão da Administração."
+    }
+  }
+}

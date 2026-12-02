@@ -12,7 +12,7 @@ export const digest = (v) => typeof v === 'string' && /^[a-f0-9]{64}$/u.test(v);
 
 export function caminhoEntregavel(caminho) {
   const lista = partes(caminho);
-  if (lista.length < 2 || lista[0] !== 'entregaveis' || caminho === 'entregaveis/README.md') {
+  if (lista.length < 2 || lista[0] !== 'entregaveis' || caminho.toLowerCase() === 'entregaveis/readme.md') {
     throw new Error('Aponte para um arquivo de trabalho dentro de entregaveis/.');
   }
   return caminho;
@@ -26,6 +26,8 @@ export function dadosInsumo(item) {
 export function baseDaRevisao(manifesto, item) {
   const insumos = new Map(manifesto.insumos.map((v) => [v.id, v]));
   return {
+    id: manifesto.trabalho.id,
+    nome: manifesto.trabalho.nome,
     fase: manifesto.trabalho.fase,
     finalidade: manifesto.trabalho.finalidade,
     insumos: [...item.insumos].sort().map((id) => dadosInsumo(insumos.get(id))),

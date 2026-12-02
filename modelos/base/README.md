@@ -16,7 +16,9 @@ Trabalho `%%ID%%` · fase inicial **%%FASE%%**
 | `modelos/` | Roteiros para produção, separados de arquivos conferidos |
 | `entregaveis/` | Arquivos de trabalho que serão vinculados ao manifesto |
 | `pacotes/` | Cópias locais das revisões selecionadas pelo comando `pacote` |
+| `gestao/plano-emissao.json` | Matriz e evidências do fluxo controlado, quando criado por `producao iniciar` |
+| `emissoes/` | Saídas verificáveis preparadas pelo fluxo de produção, sem remessa automática |
 
-Comece por `gestao/escopo.md` e ajuste o manifesto ao contrato. Use `status` para localizar pendências, `registrar-insumo` para registrar as bases usadas e `registrar-revisao` depois da conferência real de uma peça. Rode `check` antes de montar um `pacote`. Os comandos são da CLI `engenharia-kit`.
+Comece por `gestao/escopo.md` e ajuste o manifesto ao contrato. Use `status` para localizar pendências e `check` antes de montar um pacote interno. Para autorização de emissão, consulte `engenharia-kit producao --help`. Dados do caso, insumos, entregáveis e históricos são excluídos do Git por padrão nos trabalhos novos.
 
 Para trabalhar com um agente, abra esta pasta como projeto. No Codex, invoque `$engenharia`. No Claude Code, a cópia local do fluxo é `/engenharia`.

@@ -1,10 +1,19 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+export function canonico(valor) {
+  if (Array.isArray(valor)) return '[' + valor.map(canonico).join(',') + ']';
+  if (valor !== null && typeof valor === 'object') {
+    return '{' + Object.keys(valor).sort().map((k) => JSON.stringify(k) + ':' + canonico(valor[k])).join(',') + '}';
+  }
+  return JSON.stringify(valor);
+}
+export const selo = (valor) => sha256(canonico(valor));
+export const hoje = () => new Date().toISOString().slice(0, 10);
 const proibido = /[<>:"\\|?*\u0000-\u001f\u007f]/u;
 const dispositivo = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
@@ -27,7 +36,7 @@ export async function pastaReal(dir) {
   return absolute;
 }
 
-async function info(file) {
+export async function info(file) {
   try {
     return await lstat(file);
   } catch (error) {
@@ -52,12 +61,12 @@ export async function arquivoLocal(root, relativo, { opcional = false } = {}) {
   return atual;
 }
 
-export async function pastaLocal(root, relativa) {
+export async function pastaLocal(root, relativa, modo) {
   let atual = root;
   for (const parte of partes(relativa)) {
     atual = path.join(atual, parte);
     try {
-      await mkdir(atual);
+      await mkdir(atual, { mode: modo });
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
     }
@@ -84,10 +93,21 @@ export async function escreverAtomico(root, relativo, data) {
   const file = path.join(root, ...lista);
   const temp = path.join(path.dirname(file), '.engenharia-tmp-' + randomUUID());
   try {
-    await writeFile(temp, data, { flag: 'wx' });
+    await writeFile(temp, data, { flag: 'wx', flush: true });
     await rename(temp, file);
+    await sincronizar(path.dirname(file), true);
   } finally {
     await rm(temp, { force: true });
+  }
+}
+
+export async function sincronizar(file, diretorio = false) {
+  if (diretorio && process.platform === 'win32') return;
+  const handle = await open(file, 'r');
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "@confenge/engenharia-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "CLI para iniciar, documentar e revisar trabalhos de engenharia",
   "license": "UNLICENSED",
@@ -9,17 +9,19 @@
     "engenharia-kit": "./bin/engenharia-kit.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "test": "node --test",
-    "demo": "node exemplos/galpao.mjs"
+    "demo": "node exemplos/galpao.mjs",
+    "demo:producao": "node exemplos/piloto-sintetico.mjs"
   },
   "files": [
     "bin/",
     "src/",
     "catalogo/",
-    "modelos/"
+    "modelos/",
+    "docs/operacao.md"
   ],
   "repository": {
     "type": "git",

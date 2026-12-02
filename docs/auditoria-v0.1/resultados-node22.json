@@ -1,0 +1,596 @@
+{
+  "projeto": "Engenharia Kit",
+  "kit": "0.1.0",
+  "commit": "bdcaad3466bd1164df6d2ee9596fbaeba69620de",
+  "ambiente": {
+    "node": "v22.23.5",
+    "os": "linux",
+    "arch": "x64"
+  },
+  "escopo": {
+    "trilhas": 11,
+    "pecas": 16,
+    "insumos": 29
+  },
+  "total": 60,
+  "resultados": {
+    "controlado": 7,
+    "lacuna": 53
+  },
+  "casos": [
+    {
+      "id": "C01",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Trabalho recém-iniciado",
+      "esperado": "Insumos e relatório pendentes não geram pacote",
+      "observado": "check=1, pacote=1",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C02",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Cópia de peça sintética com revisão registrada",
+      "esperado": "Pacote local contém os mesmos bytes e confere SHA-256",
+      "observado": "pacote=0, hash confere=true",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C06",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Código de pacote já utilizado",
+      "esperado": "Não sobrescrever a primeira montagem",
+      "observado": "nova execução=1, manifesto preservado=true",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C03",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Alteração posterior nos bytes da peça",
+      "esperado": "Bloquear a conferência anterior",
+      "observado": "check=1",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C04",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Alteração posterior na revisão declarada do insumo",
+      "esperado": "Bloquear a peça dependente",
+      "observado": "check=1",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C05",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Pendência registrada como bloqueante e aberta",
+      "esperado": "Bloquear o pacote",
+      "observado": "check=1",
+      "resultado": "controlado"
+    },
+    {
+      "id": "C07",
+      "grupo": "Controle documental prometido pela v0.1",
+      "caso": "Peça indicada por link simbólico local",
+      "esperado": "Não aceitar link para registro",
+      "observado": "registro=1",
+      "resultado": "controlado"
+    },
+    {
+      "id": "T-EST-MEM-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O documento não contém evidência da base de ações, do modelo nem dos critérios adotados.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "estruturas",
+      "peca": "EST-MEM"
+    },
+    {
+      "id": "T-EST-PRANCHAS-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há índice de pranchas, vinculação com a memória nem confirmação de formatos contratados.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "estruturas",
+      "peca": "EST-PRANCHAS"
+    },
+    {
+      "id": "T-INS-MEM-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há definição do subsistema, do ponto de entrega nem fonte para a demanda.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "instalacoes",
+      "peca": "INS-MEM"
+    },
+    {
+      "id": "T-INS-PRANCHAS-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há identificação de circuitos ou trechos, diagrama, nem vínculo entre as peças.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "instalacoes",
+      "peca": "INS-PRANCHAS"
+    },
+    {
+      "id": "T-INF-MEM-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não existem base topográfica, cenário de verificação nem confirmação do ponto de conexão.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "infraestrutura",
+      "peca": "INF-MEM"
+    },
+    {
+      "id": "T-INF-PRANCHAS-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A prancha não indica datum, coordenadas e revisão da base, nem o perfil previsto no escopo.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "infraestrutura",
+      "peca": "INF-PRANCHAS"
+    },
+    {
+      "id": "T-REV-REL-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há lista de peças cobertas, critérios de exame nem localizador para os achados.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "revisao-tecnica",
+      "peca": "REV-REL"
+    },
+    {
+      "id": "T-BIM-MATRIZ-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há inventário de modelos, regra de comparação, posição nem evidência para a interferência.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "compatibilizacao",
+      "peca": "BIM-MATRIZ"
+    },
+    {
+      "id": "T-BIM-REL-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O relatório não identifica pares de disciplinas e modelos examinados ou excluídos.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "compatibilizacao",
+      "peca": "BIM-REL"
+    },
+    {
+      "id": "T-ORC-QTD-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Faltam unidade, fórmula de medição, localizador de origem e versão de projeto.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "orcamento",
+      "peca": "ORC-QTD"
+    },
+    {
+      "id": "T-ORC-PLAN-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há vínculo de item com quantitativo, fonte de preço, competência ou localidade.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "orcamento",
+      "peca": "ORC-PLAN"
+    },
+    {
+      "id": "T-VST-REL-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não há registro de acesso, data, localização dos achados nem suporte para as hipóteses.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "inspecao",
+      "peca": "VST-REL"
+    },
+    {
+      "id": "T-PER-PARECER-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não estão demonstrados o encargo, os quesitos, os vínculos de evidência e as limitações do exame.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "pericia",
+      "peca": "PER-PARECER"
+    },
+    {
+      "id": "T-AVA-LAUDO-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não estão definidos data-base, identificação do imóvel, rastreio da amostra e método.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "avaliacao-imoveis",
+      "peca": "AVA-LAUDO"
+    },
+    {
+      "id": "T-SST-DOC-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não estão definidos tipo de documento, estabelecimento, atividade e evidência dos controles.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "seguranca-trabalho",
+      "peca": "SST-DOC"
+    },
+    {
+      "id": "T-PUB-NOTA-1",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Não estão identificados o regime aplicável, a versão de edital ou contrato, a questão e os documentos de suporte.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "obras-publicas",
+      "peca": "PUB-NOTA"
+    },
+    {
+      "id": "T-EST-MEM-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "As premissas citam geometria A; os resultados apresentados foram obtidos para a geometria B, sem análise de impacto.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "estruturas",
+      "peca": "EST-MEM"
+    },
+    {
+      "id": "T-EST-PRANCHAS-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A prancha declara apoio A; a memória identificada pela equipe descreve apoio B no mesmo ponto.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "estruturas",
+      "peca": "EST-PRANCHAS"
+    },
+    {
+      "id": "T-INS-MEM-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O quadro de cargas e o cadastro da mesma alimentação apresentam tensões diferentes sem justificativa.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "instalacoes",
+      "peca": "INS-MEM"
+    },
+    {
+      "id": "T-INS-PRANCHAS-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O equipamento E-01 é referenciado em um circuito na planta e em outro no diagrama.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "instalacoes",
+      "peca": "INS-PRANCHAS"
+    },
+    {
+      "id": "T-INF-MEM-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O estudo se refere ao ponto A, mas o memorial declara a conclusão para o ponto B sem verificação.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "infraestrutura",
+      "peca": "INF-MEM"
+    },
+    {
+      "id": "T-INF-PRANCHAS-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Planta e perfil apresentam cotas distintas no mesmo nó, sem justificativa ou referência comum.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "infraestrutura",
+      "peca": "INF-PRANCHAS"
+    },
+    {
+      "id": "T-REV-REL-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O relatório registra fechamento em revisão que não pertence à base examinada na rodada.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "revisao-tecnica",
+      "peca": "REV-REL"
+    },
+    {
+      "id": "T-BIM-MATRIZ-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A interferência figura como encerrada, mas a única evidência é anterior à revisão que deveria corrigi-la.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "compatibilizacao",
+      "peca": "BIM-MATRIZ"
+    },
+    {
+      "id": "T-BIM-REL-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A cobertura declarada inclui disciplina cujo modelo consta como indisponível nessa rodada.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "compatibilizacao",
+      "peca": "BIM-REL"
+    },
+    {
+      "id": "T-ORC-QTD-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O mesmo item aparece em metro e metro quadrado em suas bases, sem conversão ou critério.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "orcamento",
+      "peca": "ORC-QTD"
+    },
+    {
+      "id": "T-ORC-PLAN-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O cabeçalho declara uma data-base e a fonte de um custo usa outra sem critério de atualização.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "orcamento",
+      "peca": "ORC-PLAN"
+    },
+    {
+      "id": "T-VST-REL-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "O relatório conclui que não há ocorrência numa área que registra como inacessível.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "inspecao",
+      "peca": "VST-REL"
+    },
+    {
+      "id": "T-PER-PARECER-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A mesma peça declara ser laudo do perito nomeado e parecer da parte, sem distinguir papéis.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "pericia",
+      "peca": "PER-PARECER"
+    },
+    {
+      "id": "T-AVA-LAUDO-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A base de evidências contém um registro duplicado tratado como comparáveis independentes.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "avaliacao-imoveis",
+      "peca": "AVA-LAUDO"
+    },
+    {
+      "id": "T-SST-DOC-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "Medida indicada apenas como proposta no plano consta como implantada no inventário, sem evidência.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "seguranca-trabalho",
+      "peca": "SST-DOC"
+    },
+    {
+      "id": "T-PUB-NOTA-2",
+      "grupo": "Caso técnico sintético por peça",
+      "caso": "A cronologia usa a data de protocolo como se fosse a data do evento técnico do qual depende a conclusão.",
+      "esperado": "Não liberar para emissão. Exigir evidência estruturada ou avaliação técnica registrada para o cenário.",
+      "observado": "check=0, pacote local=0, peça incluída=true",
+      "resultado": "lacuna",
+      "trilha": "obras-publicas",
+      "peca": "PUB-NOTA"
+    },
+    {
+      "id": "G01",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Nova trilha no manifesto sem suas peças",
+      "esperado": "Detectar divergência em relação ao escopo contratado",
+      "observado": "check=0, pacote=0, itens=VST-REL",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G02",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Dispensa proposta de peça tomada como obrigatória no contrato fictício",
+      "esperado": "Exigir mudança de escopo autorizada antes de liberar",
+      "observado": "check=0, dispensadas=1",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G03",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Conferência com data futura declarada como realizada",
+      "esperado": "Rejeitar evento ainda não ocorrido",
+      "observado": "registro=0, check=0",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G04",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Mesmo autor e revisor em contrato de ensaio que exige revisão independente",
+      "esperado": "Aplicar segregação prevista no perfil, com identidade verificável",
+      "observado": "registro=0, check=0, perfil de independência não representável",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G05",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Conteúdo do insumo local mudou sem mudar a etiqueta de revisão",
+      "esperado": "Detectar mudança dos bytes ou exigir versão externa imutável",
+      "observado": "check=0, conferidos=1",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G06",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Identidade do trabalho foi substituída após a conferência",
+      "esperado": "Identidade imutável ou reconferência dos vínculos",
+      "observado": "check=0, trabalho=outro-objeto",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G07",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Memória e prancha apontam para o mesmo arquivo sem declaração de conjunto",
+      "esperado": "Validar tipo e cardinalidade ou exigir declaração explícita de artefato compartilhado",
+      "observado": "pacote=0, dois IDs com o mesmo hash=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G08",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Pendência bloqueante encerrada sem evidência verificável",
+      "esperado": "Exigir o ID e a versão da evidência e o aceite do encerramento",
+      "observado": "check=0, achados=0",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G09",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Pacote preparado para eventual compartilhamento inclui referência que nenhuma peça usou",
+      "esperado": "Saída externa deve selecionar apenas os metadados autorizados",
+      "observado": "pacote=0, incluiu referência interna não usada=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G10",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Registros independentes disparados em paralelo",
+      "esperado": "Toda operação confirmada deve persistir ou devolver conflito explícito",
+      "observado": "29 confirmadas / 12 persistidas",
+      "resultado": "lacuna",
+      "rodadas": [
+        {
+          "iniciadas": 29,
+          "confirmadas": 29,
+          "persistidas": 12
+        }
+      ]
+    },
+    {
+      "id": "G11",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Processo interrompido quando surgiu a pasta do pacote",
+      "esperado": "Nenhuma pasta final incompleta visível. Nova tentativa segura com mesmo ID.",
+      "observado": "interrupção=SIGKILL, pasta sem manifesto=true, tentativa=1",
+      "resultado": "lacuna",
+      "parcial": true,
+      "estado": {
+        "status": null,
+        "sinal": "SIGKILL"
+      }
+    },
+    {
+      "id": "G12",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Arquivo copiado foi alterado após montagem",
+      "esperado": "Validador verifica o pacote em destino a partir de um selo independente",
+      "observado": "hash diverge=true, check do trabalho=0, verificador inexistente=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G13",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Dois pacotes usam a mesma revisão da peça para bytes diferentes",
+      "esperado": "Versão liberada não pode ser redefinida sem novo identificador e trilha de substituição",
+      "observado": "mesma revisão com hashes distintos=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G14",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Pasta inicial permite versionar peça e manifesto junto com os roteiros",
+      "esperado": "Classificar dados do trabalho e evitar inclusão acidental de casos com sigilo",
+      "observado": "ignorado: peça=false, manifesto=false, cópia de insumo=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "G15",
+      "grupo": "Controles transversais exigidos para produção",
+      "caso": "Automação aponta para diretório inexistente",
+      "esperado": "Contrato JSON estável para erro operacional esperado",
+      "observado": "check=1, stdout vazio=true",
+      "resultado": "lacuna"
+    },
+    {
+      "id": "D01",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "EST-PRANCHAS ainda depende de EST-MEM/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "estruturas",
+      "base": "EST-MEM",
+      "derivado": "EST-PRANCHAS"
+    },
+    {
+      "id": "D02",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "INS-PRANCHAS ainda depende de INS-MEM/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "instalacoes",
+      "base": "INS-MEM",
+      "derivado": "INS-PRANCHAS"
+    },
+    {
+      "id": "D03",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "INF-PRANCHAS ainda depende de INF-MEM/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "infraestrutura",
+      "base": "INF-MEM",
+      "derivado": "INF-PRANCHAS"
+    },
+    {
+      "id": "D04",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "BIM-REL ainda depende de BIM-MATRIZ/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "compatibilizacao",
+      "base": "BIM-MATRIZ",
+      "derivado": "BIM-REL"
+    },
+    {
+      "id": "D05",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "ORC-PLAN ainda depende de ORC-QTD/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "orcamento",
+      "base": "ORC-QTD",
+      "derivado": "ORC-PLAN"
+    },
+    {
+      "id": "D06",
+      "grupo": "Dependências entre entregáveis",
+      "caso": "BIM-MATRIZ ainda depende de EST-PRANCHAS/R00, já substituído",
+      "esperado": "Exigir o vínculo entre versões e avaliação de impacto/reconferência antes de liberar",
+      "observado": "check=0, pacote=0, coexistência de versões incompatíveis no ensaio=true",
+      "resultado": "lacuna",
+      "trilhas": "estruturas,compatibilizacao",
+      "base": "EST-PRANCHAS",
+      "derivado": "BIM-MATRIZ"
+    }
+  ]
+}

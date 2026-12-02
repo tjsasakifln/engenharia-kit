@@ -1,47 +1,77 @@
-import { constants } from 'node:fs';
-import { copyFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { arquivoLocal, escreverNovo, json, nomeArquivoSeguro, pastaLocal, resumoArquivo } from './io.mjs';
+import { arquivoLocal, escreverNovo, hoje, json, lerJson, resumoArquivo, selo } from './io.mjs';
 import {
   baseDaRevisao, caminhoEntregavel, carregarManifesto, dadosInsumo, gravarManifesto,
-  insumoPronto, lerManifesto, preenchido, validarManifesto,
+  digest, insumoPronto, lerManifesto, objeto, preenchido, validarManifesto,
 } from './manifesto.mjs';
-import { versaoKit } from './projeto.mjs';
+import { catalogo, versaoKit } from './projeto.mjs';
+import { codigoPacote, copiarConferido, publicarPasta, validarArquivosPacote } from './pacotes.mjs';
+import { serializar } from './transacao.mjs';
 
 export async function registrarInsumo(root, id, dados) {
-  const m = await carregarManifesto(root);
-  const v = m.insumos.find((item) => item.id === id);
-  if (!v) throw new Error('Insumo não encontrado: ' + id);
-  Object.assign(v, dados, { estado: 'registrado', motivo: '' });
-  await gravarManifesto(root, m);
+  await serializar(root, async () => {
+    const m = await carregarManifesto(root);
+    const v = m.insumos.find((item) => item.id === id);
+    if (!v) throw new Error('Insumo não encontrado: ' + id);
+    Object.assign(v, dados, { estado: 'registrado', motivo: '' });
+    await gravarManifesto(root, m);
+  });
 }
 
 export async function dispensar(root, id, motivo) {
-  const m = await carregarManifesto(root);
-  const insumo = m.insumos.find((v) => v.id === id);
-  const entrega = m.entregaveis.find((v) => v.id === id);
-  if (insumo) Object.assign(insumo, { estado: 'nao-aplicavel', motivo, origem: '', revisao: '', referencia: '' });
-  else if (entrega) Object.assign(entrega, { estado: 'nao-aplicavel', motivo, arquivo: '', revisao: '', responsavel: '', conferencia: null });
-  else throw new Error('Insumo ou entregável não encontrado: ' + id);
-  await gravarManifesto(root, m);
+  await serializar(root, async () => {
+    const m = await carregarManifesto(root);
+    const insumo = m.insumos.find((v) => v.id === id);
+    const entrega = m.entregaveis.find((v) => v.id === id);
+    if (insumo) Object.assign(insumo, { estado: 'nao-aplicavel', motivo, origem: '', revisao: '', referencia: '' });
+    else if (entrega) Object.assign(entrega, { estado: 'nao-aplicavel', motivo, arquivo: '', revisao: '', responsavel: '', conferencia: null });
+    else throw new Error('Insumo ou entregável não encontrado: ' + id);
+    await gravarManifesto(root, m);
+  });
+}
+
+async function baseDocumental(root, m, peca) {
+  const base = baseDaRevisao(m, peca);
+  for (const insumo of base.insumos) {
+    if (insumo.estado === 'registrado' && insumo.referencia.startsWith('insumos/')) {
+      const r = await resumoArquivo(await arquivoLocal(root, insumo.referencia));
+      if (!r.bytes) throw new Error('Insumo local vazio: ' + insumo.id);
+      insumo.sha256 = r.sha256;
+    }
+  }
+  return base;
 }
 
 export async function registrarRevisao(root, id, { arquivo, revisao, responsavel, por, em }) {
-  const m = await carregarManifesto(root);
-  const v = m.entregaveis.find((item) => item.id === id);
-  if (!v) throw new Error('Entregável não encontrado: ' + id);
-  if (!preenchido(m.trabalho.finalidade)) throw new Error('Defina trabalho.finalidade em engenharia.json antes de registrar a revisão.');
-  const base = baseDaRevisao(m, v);
-  const faltas = base.insumos.filter((item) => !insumoPronto(item)).map((item) => item.id);
-  if (faltas.length) throw new Error('Registre ou justifique os insumos desta peça: ' + faltas.join(', ') + '.');
-  const r = await resumoArquivo(await arquivoLocal(root, caminhoEntregavel(arquivo)));
-  if (!r.bytes) throw new Error('Não é possível registrar um arquivo vazio.');
-  Object.assign(v, {
-    arquivo, revisao, responsavel, motivo: '', estado: 'revisado',
-    conferencia: { arquivo, revisao, responsavel, por, em, sha256: r.sha256, base },
+  if (em > hoje()) throw new Error('A data da conferência não pode estar no futuro.');
+  await serializar(root, async () => {
+    const m = await carregarManifesto(root);
+    const v = m.entregaveis.find((item) => item.id === id);
+    if (!v) throw new Error('Entregável não encontrado: ' + id);
+    if (!preenchido(m.trabalho.finalidade)) throw new Error('Defina trabalho.finalidade em engenharia.json antes de registrar a revisão.');
+    const base = await baseDocumental(root, m, v);
+    const faltas = base.insumos.filter((item) => !insumoPronto(item)).map((item) => item.id);
+    if (faltas.length) throw new Error('Registre ou justifique os insumos desta peça: ' + faltas.join(', ') + '.');
+    const r = await resumoArquivo(await arquivoLocal(root, caminhoEntregavel(arquivo)));
+    if (!r.bytes) throw new Error('Não é possível registrar um arquivo vazio.');
+    if (v.conferencia?.revisao === revisao && v.conferencia.sha256 !== r.sha256) {
+      throw new Error('Os bytes mudaram. Informe um novo código de revisão.');
+    }
+    Object.assign(v, {
+      arquivo, revisao, responsavel, motivo: '', estado: 'revisado',
+      conferencia: { arquivo, revisao, responsavel, por, em, sha256: r.sha256, base },
+    });
+    await gravarManifesto(root, m);
   });
-  await gravarManifesto(root, m);
+}
+
+export function relatorioDocumentalInvalido(mensagem, codigo = 'MANIFESTO_INVALIDO') {
+  return {
+    versao: 2, modo: 'documental', codigo, valido: false, pronto: false,
+    prontoDocumental: false, aptoEmissao: false, trabalho: null, resumo: null,
+    achados: [{ nivel: 'erro', id: null, codigo, mensagem }],
+  };
 }
 
 export async function avaliar(root) {
@@ -55,10 +85,20 @@ export async function avaliar(root) {
     adicionar('erro', null, error.message);
   }
   if (achados.length) {
-    return { relatorio: { valido: false, pronto: false, trabalho: null, resumo: null, achados } };
+    return { relatorio: { ...relatorioDocumentalInvalido('Manifesto inválido'), achados } };
   }
   const prontos = [];
   if (!preenchido(m.trabalho.finalidade)) adicionar('pendencia', null, 'Defina a finalidade do trabalho no manifesto.');
+  const trilhas = await catalogo();
+  for (const id of m.trilhas) {
+    const t = trilhas.find((v) => v.id === id);
+    if (!t) adicionar('pendencia', id, 'Trilha não reconhecida neste catálogo.');
+    else {
+      for (const e of t.entregaveis) {
+        if (!m.entregaveis.some((v) => v.id === e.id)) adicionar('pendencia', e.id, 'Peça da trilha ausente. Registre a dispensa documental se estiver fora do escopo.');
+      }
+    }
+  }
   for (const v of m.insumos) {
     if (insumoPronto(v)) continue;
     const motivos = {
@@ -78,12 +118,12 @@ export async function avaliar(root) {
       continue;
     }
     const c = v.conferencia;
-    if (c.arquivo !== v.arquivo || c.revisao !== v.revisao || c.responsavel !== v.responsavel ||
-        !isDeepStrictEqual(c.base, baseDaRevisao(m, v))) {
-      adicionar('pendencia', v.id, 'A base ou identificação da peça mudou desde a conferência. Confira e registre outra revisão.');
-      continue;
-    }
     try {
+      if (c.em > hoje() || c.arquivo !== v.arquivo || c.revisao !== v.revisao || c.responsavel !== v.responsavel ||
+          !isDeepStrictEqual(c.base, await baseDocumental(root, m, v))) {
+        adicionar('pendencia', v.id, 'A data, base ou identificação da peça não corresponde à conferência atual. Registre outra conferência.');
+        continue;
+      }
       const resumo = await resumoArquivo(await arquivoLocal(root, caminhoEntregavel(v.arquivo)));
       if (resumo.bytes && c.sha256 === resumo.sha256) prontos.push({ item: v, ...resumo });
       else adicionar('pendencia', v.id, 'O arquivo mudou desde a conferência. Confira e registre outra revisão.');
@@ -101,12 +141,18 @@ export async function avaliar(root) {
   if (m.entregaveis.every((item) => item.estado === 'nao-aplicavel')) {
     adicionar('pendencia', null, 'O pacote precisa de pelo menos um entregável aplicável.');
   }
+  const pronto = achados.every((v) => v.nivel === 'aviso') && prontos.length > 0;
   return {
     manifesto: m,
     prontos,
     relatorio: {
+      versao: 2,
+      modo: 'documental',
+      codigo: pronto ? 'DOCUMENTAL_PRONTO' : 'DOCUMENTAL_PENDENTE',
       valido: true,
-      pronto: achados.every((v) => v.nivel === 'aviso') && prontos.length > 0,
+      pronto,
+      prontoDocumental: pronto,
+      aptoEmissao: false,
       trabalho: m.trabalho,
       trilhas: m.trilhas,
       resumo: {
@@ -122,53 +168,58 @@ export async function avaliar(root) {
 }
 
 export async function montarPacote(root, revisao) {
-  if (!nomeArquivoSeguro(revisao) || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/u.test(revisao)) {
-    throw new Error('Use um código de pacote como R01, sem espaços nem barras.');
-  }
-  const { relatorio, manifesto, prontos } = await avaliar(root);
-  if (!relatorio.pronto) throw new Error('O pacote não foi criado. Rode "check" para ver o que falta.');
-  const pai = await pastaLocal(root, 'pacotes');
-  const destino = path.join(pai, revisao);
-  try {
-    await mkdir(destino);
-  } catch (error) {
-    if (error.code === 'EEXIST') throw new Error('Já existe um pacote com esse código. Nenhum arquivo foi alterado.');
-    throw error;
-  }
-  try {
+  return await serializar(root, async () => {
+    const { relatorio, manifesto, prontos } = await avaliar(root);
+    if (!relatorio.pronto) throw new Error('O pacote não foi criado. Rode "check" para ver o que falta.');
     const arquivos = [];
     for (const { item: v, sha256, bytes } of prontos) {
-      const pasta = await pastaLocal(destino, 'arquivos/' + v.id);
       const nome = path.posix.basename(v.arquivo);
-      const copia = path.join(pasta, nome);
-      await copyFile(await arquivoLocal(root, caminhoEntregavel(v.arquivo)), copia, constants.COPYFILE_EXCL);
-      const resumo = await resumoArquivo(copia);
-      if (resumo.sha256 !== sha256 || resumo.bytes !== bytes) {
-        throw new Error('O arquivo mudou durante a montagem: ' + v.id + '.');
-      }
       arquivos.push({
         id: v.id, titulo: v.titulo, arquivo: 'arquivos/' + v.id + '/' + nome,
         revisao: v.revisao, responsavel: v.responsavel, conferidoPor: v.conferencia.por,
         conferidoEm: v.conferencia.em, insumos: [...v.insumos], sha256, bytes,
       });
     }
-    await escreverNovo(destino, 'manifesto.json', json({
+    const usados = new Set(arquivos.flatMap((v) => v.insumos));
+    const m = {
       versao: 1, kit: versaoKit, pacote: revisao, montadoEm: new Date().toISOString(),
+      tipo: 'interno', autorizadoParaEmissao: false,
       trabalho: manifesto.trabalho, trilhas: manifesto.trilhas,
-      arquivos, insumos: manifesto.insumos.map(dadosInsumo),
+      arquivos, insumos: manifesto.insumos.filter((v) => usados.has(v.id)).map(dadosInsumo),
       dispensas: manifesto.entregaveis.filter((v) => v.estado === 'nao-aplicavel')
         .map(({ id, motivo }) => ({ id, motivo })),
       avisos: relatorio.achados,
-    }));
-    await escreverNovo(destino, 'README.md', [
-      '# Pacote local · ' + revisao, '',
-      'Este diretório é um retrato documental, não um registro de emissão. O manifesto inclui as revisões,',
-      'referências e hashes SHA-256 das cópias. O registro de conferência foi informado pela equipe.',
-      'Os arquivos-fonte dos insumos e os rascunhos não foram copiados.', '',
-    ].join('\n'));
-    return { destino, arquivos: arquivos.length };
-  } catch (error) {
-    await rm(destino, { recursive: true, force: true });
-    throw error;
+    };
+    const base = selo(manifesto);
+    const destino = await publicarPasta(root, 'pacotes', revisao, async (estagio) => {
+      for (const [i, arq] of arquivos.entries()) {
+        await copiarConferido(root, prontos[i].item.arquivo, estagio, arq.arquivo, arq);
+      }
+      await escreverNovo(estagio, 'manifesto.json', json(m));
+      await escreverNovo(estagio, 'README.md', [
+        '# Pacote interno · ' + revisao, '',
+        '**Não autorizado para emissão.** Este diretório é um retrato documental, não um registro de emissão.',
+        'Os hashes SHA-256 permitem verificar a identidade das cópias. A conferência foi informada pela equipe.', '',
+      ].join('\n'));
+    }, async () => {
+      const conferido = await avaliar(root);
+      if (!conferido.relatorio.pronto || selo(conferido.manifesto) !== base) {
+        throw new Error('A base documental mudou durante a montagem. Reexecute após conferir a revisão.');
+      }
+    });
+    return { destino, arquivos: arquivos.length, hash: selo(m) };
+  });
+}
+
+export async function verificarPacoteInterno(root, revisao, hash) {
+  if (!codigoPacote(revisao) || (hash !== undefined && !digest(hash))) throw new Error('Código de pacote ou selo inválido.');
+  const file = await arquivoLocal(root, 'pacotes/' + revisao + '/manifesto.json');
+  const m = await lerJson(file, 'Manifesto do pacote interno');
+  if (!objeto(m) || m.versao !== 1 || m.pacote !== revisao || (m.tipo !== undefined && m.tipo !== 'interno')) {
+    throw new Error('Manifesto de pacote interno inválido.');
   }
+  const calculado = selo(m);
+  if (hash !== undefined && hash !== calculado) throw new Error('O selo não corresponde ao manifesto esperado.');
+  await validarArquivosPacote(path.dirname(file), m.arquivos, ['manifesto.json', 'README.md']);
+  return { integro: true, autorizadoParaEmissao: false, pacote: revisao, hash: calculado, seloComparado: hash !== undefined };
 }
