@@ -6,10 +6,10 @@ Há dois fluxos. `engenharia.json` organiza rascunhos e conferências documentai
 
 ## Começar pelo terminal
 
-Requer Node.js 22.13 ou superior. O pacote usa ferramentas nativas do Node.js, inclusive SQLite para serializar escritas da CLI. Não está publicado no npm. Use o Git autenticado no repositório privado (por exemplo, `gh auth login` e `gh auth setup-git`) ou um pacote local `.tgz`.
+Requer Node.js 22.13 ou superior. O pacote usa ferramentas nativas do Node.js, inclusive SQLite para serializar escritas da CLI. Não está publicado no npm. O `npx` pode instalar diretamente do GitHub público, sem autenticação, ou de um pacote local `.tgz`.
 
 ```sh
-KIT='git+https://github.com/CONFENGE/engenharia-kit.git#v0.2.0'
+KIT='git+https://github.com/tjsasakifln/engenharia-kit.git#v0.2.1'
 npx --yes --package "$KIT" engenharia-kit trilhas
 npx --yes --package "$KIT" engenharia-kit init galpao-demo \
   --nome "Galpão demonstrativo" \
