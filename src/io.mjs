@@ -8,12 +8,24 @@ export const sha256 = (value) => createHash('sha256').update(value).digest('hex'
 export function canonico(valor) {
   if (Array.isArray(valor)) return '[' + valor.map(canonico).join(',') + ']';
   if (valor !== null && typeof valor === 'object') {
-    return '{' + Object.keys(valor).sort().map((k) => JSON.stringify(k) + ':' + canonico(valor[k])).join(',') + '}';
+    // Como em JSON, chave com valor undefined não existe. Assim o selo em memória coincide com o do arquivo relido.
+    return '{' + Object.keys(valor).filter((k) => valor[k] !== undefined).sort()
+      .map((k) => JSON.stringify(k) + ':' + canonico(valor[k])).join(',') + '}';
   }
-  return JSON.stringify(valor);
+  if (valor === null || typeof valor === 'string' || typeof valor === 'boolean' ||
+      (typeof valor === 'number' && Number.isFinite(valor))) return JSON.stringify(valor);
+  throw new Error('Valor sem representação canônica. O selo não foi calculado.');
 }
 export const selo = (valor) => sha256(canonico(valor));
-export const hoje = () => new Date().toISOString().slice(0, 10);
+// Limite para "não está no futuro". Usa a data mais adiantada entre UTC e o fuso local,
+// para não recusar a data de hoje em fusos à frente de UTC.
+export function hoje() {
+  const agora = new Date();
+  const utc = agora.toISOString().slice(0, 10);
+  const local = [agora.getFullYear(), agora.getMonth() + 1, agora.getDate()]
+    .map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
+  return local > utc ? local : utc;
+}
 const proibido = /[<>:"\\|?*\u0000-\u001f\u007f]/u;
 const dispositivo = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 

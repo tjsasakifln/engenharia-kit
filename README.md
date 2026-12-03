@@ -39,11 +39,11 @@ Cada trabalho recebe um `AGENTS.md` e a skill `engenharia` em `.agents/skills/` 
 | `init <id> --trilhas A,B` | Cria uma nova pasta sem sobrescrever um trabalho existente. |
 | `status [--json]` | Mostra contagem, lacunas e peças com conferência válida para os dados atuais. Retorna 0 para um manifesto legível e estruturalmente válido, mesmo se estiver em andamento. |
 | `registrar-insumo <id> --origem … --rev … --referencia …` | Identifica a fonte usada. A referência não é baixada nem inspecionada pela CLI. |
-| `registrar-revisao <id> --arquivo … --rev … --responsavel … --revisor … --data AAAA-MM-DD` | Registra uma conferência efetuada pela equipe e fixa os bytes e a base da peça. |
+| `registrar-revisao <id> --arquivo … --rev … --responsavel … --revisor … --data AAAA-MM-DD` | Registra uma conferência efetuada pela equipe e fixa os bytes e a base da peça. Um código de revisão já usado na peça, mesmo com outra caixa, não pode identificar outros bytes. Responsável e revisor iguais geram aviso no `check`. |
 | `dispensar <id> --motivo …` | Marca um insumo ou entregável como fora do escopo com justificativa. |
 | `check [--json]` | Prontidão documental interna. Retorna 1 com pendências ou inconsistências. `aptoEmissao` é sempre falso neste comando. |
-| `pacote <código>` | Monta `pacotes/<código>/` em área intermediária verificada. Não substitui um pacote existente. |
-| `verificar-pacote <código> [--hash …]` | Compara artefatos e manifesto. O selo, se fornecido de fonte independente, é comparado à versão esperada. |
+| `pacote <código>` | Monta `pacotes/<código>/` em área intermediária verificada. Não substitui um pacote existente nem aceita código que só difira por maiúsculas. |
+| `verificar-pacote <código> [--hash …]` | Compara artefatos, manifesto e o aviso de não autorização do `README.md`. O selo, se fornecido de fonte independente, é comparado à versão esperada. Sem `--hash`, o manifesto interno não tem assinatura e só comprova coerência da pasta. |
 | `producao --help` | Acessa as etapas controladas, verificação independente e histórico de remessa, substituição e revogação. |
 | `atualizar` | Sincroniza somente as cópias gerenciadas da skill. Preserva alterações locais, manifesto, modelos, insumos e entregas. |
 

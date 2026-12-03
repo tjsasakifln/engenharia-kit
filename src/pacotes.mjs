@@ -62,7 +62,11 @@ export async function publicarPasta(root, agrupar, id, preenche, reconferir) {
   const pai = await pastaLocal(root, agrupar);
   const destino = path.join(pai, id);
   const prefixo = '.montagem-' + id + '--';
-  if (await info(destino)) throw new Error('Já existe um pacote com esse código. Nenhum arquivo foi alterado.');
+  // Códigos que só diferem por maiúsculas colidem em Windows e macOS e confundem a identificação do pacote.
+  const chave = id.toLowerCase();
+  if ((await readdir(pai)).some((nome) => nome.toLowerCase() === chave)) {
+    throw new Error('Já existe um pacote com esse código. Nenhum arquivo foi alterado.');
+  }
   // Entradas com este prefixo e sufixo reservado são estágios abandonados pela CLI.
   for (const d of await readdir(pai, { withFileTypes: true })) {
     if (d.isDirectory() && d.name.startsWith(prefixo) && /^[0-9a-zA-Z]{6}$/u.test(d.name.slice(prefixo.length))) {

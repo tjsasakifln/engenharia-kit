@@ -270,10 +270,13 @@ export async function assinarProducao(root, tipo, id, opts) {
 
 async function verificarPasta(root, conf, esperado) {
   const f = await arquivoLocal(root, ARQUIVO);
-  const { manifesto: m, autorizacao: e } = await lerJson(f, 'Manifesto de autorização') ?? {};
-  if (!objeto(m) || m.versao !== 1 || m.tipo !== 'autorizacao-de-pacote' || m.ambiente !== conf.doc.ambiente ||
+  const doc = await lerJson(f, 'Manifesto de autorização');
+  const { manifesto: m, autorizacao: e } = objeto(doc) ? doc : {};
+  // Só o conteúdo assinado pode constar. Chave adicional seria texto não autorizado dentro do pacote.
+  if (!objeto(doc) || Object.keys(doc).sort().join() !== 'autorizacao,manifesto' ||
+      !objeto(e) || !objeto(e.dados) || !objeto(e.dados.manifesto) || !objeto(m) || m.versao !== 1 || m.tipo !== 'autorizacao-de-pacote' || m.ambiente !== conf.doc.ambiente ||
       m.politica !== conf.hash || !codigoPacote(m.lote) || !slug(m.trabalho) || !digest(m.dossie) ||
-      !e || e.tipo !== 'liberar' || e.objeto !== m.lote || e.politica !== conf.hash ||
+      e.tipo !== 'liberar' || e.objeto !== m.lote || e.politica !== conf.hash ||
       e.alvo !== selo(m) || selo(e.dados?.manifesto) !== e.alvo || !verificarEvento(e, conf)) {
     throw new Error('Manifesto ou autorização não verificável com esta política independente.');
   }
