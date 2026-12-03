@@ -2,6 +2,7 @@ import { open } from 'node:fs/promises';
 import path from 'node:path';
 
 export const formatos = new Set(['pdf', 'ifc', 'bcf', 'xlsx', 'dwg', 'dxf', 'csv', 'md', 'txt', 'json']);
+const LIMITE_JSON = 64 * 1024 * 1024;
 
 function zipTem(tail, tamanho, nomesObrigatorios) {
   let fim = -1;
@@ -55,6 +56,19 @@ export async function verificarFormato(arquivo, tipo) {
       return /^\s*ISO-10303-21;\s*HEADER;/u.test(inicio.toString('latin1')) &&
         /\bFILE_SCHEMA\s*\(/u.test(inicio.toString('latin1')) && /END-ISO-10303-21;\s*$/u.test(tail.toString('latin1'));
     }
+    if (tipo === 'json') {
+      if (size > LIMITE_JSON) return false;
+      let todo = inicio;
+      if (size > inicio.length) {
+        todo = Buffer.alloc(size);
+        if ((await fd.read(todo, 0, size, 0)).bytesRead !== size) return false;
+      }
+      if (todo.includes(0)) return false;
+      try {
+        JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(todo));
+        return true;
+      } catch { return false; }
+    }
     if (inicio.includes(0)) return false;
     let txt;
     try { txt = new TextDecoder('utf-8', { fatal: true }).decode(inicio, { stream: size > inicio.length }); }
@@ -64,10 +78,6 @@ export async function verificarFormato(arquivo, tipo) {
     if (tipo === 'csv') {
       const primeira = txt.split(/\r?\n/u)[0];
       return primeira.trim().length > 0 && /[;,\t]/u.test(primeira);
-    }
-    if (tipo === 'json') {
-      if (size > inicio.length) return false;
-      try { JSON.parse(txt); } catch { return false; }
     }
     return true;
   } finally { await fd.close(); }

@@ -1,9 +1,10 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { arquivoLocal, escreverNovo, hoje, json, lerJson, resumoArquivo, selo } from './io.mjs';
 import {
-  baseDaRevisao, caminhoEntregavel, carregarManifesto, dadosInsumo, gravarManifesto,
-  digest, insumoPronto, lerManifesto, objeto, preenchido, validarManifesto,
+  baseDaRevisao, caminhoEntregavel, carregarManifesto, chaveRevisao, dadosInsumo, gravarManifesto,
+  digest, revisoesConferidas, insumoPronto, lerManifesto, objeto, preenchido, validarManifesto,
 } from './manifesto.mjs';
 import { catalogo, versaoKit } from './projeto.mjs';
 import { codigoPacote, copiarConferido, publicarPasta, validarArquivosPacote } from './pacotes.mjs';
@@ -25,7 +26,13 @@ export async function dispensar(root, id, motivo) {
     const insumo = m.insumos.find((v) => v.id === id);
     const entrega = m.entregaveis.find((v) => v.id === id);
     if (insumo) Object.assign(insumo, { estado: 'nao-aplicavel', motivo, origem: '', revisao: '', referencia: '' });
-    else if (entrega) Object.assign(entrega, { estado: 'nao-aplicavel', motivo, arquivo: '', revisao: '', responsavel: '', conferencia: null });
+    else if (entrega) {
+      // A dispensa não apaga quais bytes cada código de revisão já identificou.
+      Object.assign(entrega, {
+        revisoes: revisoesConferidas(entrega),
+        estado: 'nao-aplicavel', motivo, arquivo: '', revisao: '', responsavel: '', conferencia: null,
+      });
+    }
     else throw new Error('Insumo ou entregável não encontrado: ' + id);
     await gravarManifesto(root, m);
   });
@@ -55,10 +62,16 @@ export async function registrarRevisao(root, id, { arquivo, revisao, responsavel
     if (faltas.length) throw new Error('Registre ou justifique os insumos desta peça: ' + faltas.join(', ') + '.');
     const r = await resumoArquivo(await arquivoLocal(root, caminhoEntregavel(arquivo)));
     if (!r.bytes) throw new Error('Não é possível registrar um arquivo vazio.');
-    if (v.conferencia?.revisao === revisao && v.conferencia.sha256 !== r.sha256) {
-      throw new Error('Os bytes mudaram. Informe um novo código de revisão.');
+    const historico = revisoesConferidas(v);
+    const chave = chaveRevisao(revisao);
+    const mesmoCodigo = historico.filter((h) => chaveRevisao(h.revisao) === chave);
+    if (mesmoCodigo.some((h) => h.sha256 !== r.sha256)) {
+      throw new Error('Os bytes mudaram. Informe um novo código de revisão. ' +
+        'O código ' + revisao + ' já identificou outro conteúdo desta peça.');
     }
+    if (!mesmoCodigo.length) historico.push({ revisao, sha256: r.sha256 });
     Object.assign(v, {
+      revisoes: historico,
       arquivo, revisao, responsavel, motivo: '', estado: 'revisado',
       conferencia: { arquivo, revisao, responsavel, por, em, sha256: r.sha256, base },
     });
@@ -125,7 +138,12 @@ export async function avaliar(root) {
         continue;
       }
       const resumo = await resumoArquivo(await arquivoLocal(root, caminhoEntregavel(v.arquivo)));
-      if (resumo.bytes && c.sha256 === resumo.sha256) prontos.push({ item: v, ...resumo });
+      if (resumo.bytes && c.sha256 === resumo.sha256) {
+        prontos.push({ item: v, ...resumo });
+        if (chaveRevisao(c.por) === chaveRevisao(c.responsavel)) {
+          adicionar('aviso', v.id, 'Responsável e revisor declarados são a mesma pessoa. A conferência não é independente.');
+        }
+      }
       else adicionar('pendencia', v.id, 'O arquivo mudou desde a conferência. Confira e registre outra revisão.');
     } catch (error) {
       adicionar('pendencia', v.id, error.message);
@@ -167,6 +185,13 @@ export async function avaliar(root) {
   };
 }
 
+// Texto fixo. O verificador o compara, para que o aviso de não autorização não possa ser trocado.
+const leiamePacote = (revisao) => [
+  '# Pacote interno · ' + revisao, '',
+  '**Não autorizado para emissão.** Este diretório é um retrato documental, não um registro de emissão.',
+  'Os hashes SHA-256 permitem verificar a identidade das cópias. A conferência foi informada pela equipe.', '',
+].join('\n');
+
 export async function montarPacote(root, revisao) {
   return await serializar(root, async () => {
     const { relatorio, manifesto, prontos } = await avaliar(root);
@@ -196,11 +221,7 @@ export async function montarPacote(root, revisao) {
         await copiarConferido(root, prontos[i].item.arquivo, estagio, arq.arquivo, arq);
       }
       await escreverNovo(estagio, 'manifesto.json', json(m));
-      await escreverNovo(estagio, 'README.md', [
-        '# Pacote interno · ' + revisao, '',
-        '**Não autorizado para emissão.** Este diretório é um retrato documental, não um registro de emissão.',
-        'Os hashes SHA-256 permitem verificar a identidade das cópias. A conferência foi informada pela equipe.', '',
-      ].join('\n'));
+      await escreverNovo(estagio, 'README.md', leiamePacote(revisao));
     }, async () => {
       const conferido = await avaliar(root);
       if (!conferido.relatorio.pronto || selo(conferido.manifesto) !== base) {
@@ -215,11 +236,17 @@ export async function verificarPacoteInterno(root, revisao, hash) {
   if (!codigoPacote(revisao) || (hash !== undefined && !digest(hash))) throw new Error('Código de pacote ou selo inválido.');
   const file = await arquivoLocal(root, 'pacotes/' + revisao + '/manifesto.json');
   const m = await lerJson(file, 'Manifesto do pacote interno');
-  if (!objeto(m) || m.versao !== 1 || m.pacote !== revisao || (m.tipo !== undefined && m.tipo !== 'interno')) {
+  if (!objeto(m) || m.versao !== 1 || m.pacote !== revisao || (m.tipo !== undefined && m.tipo !== 'interno') ||
+      (m.autorizadoParaEmissao !== undefined && m.autorizadoParaEmissao !== false)) {
     throw new Error('Manifesto de pacote interno inválido.');
   }
   const calculado = selo(m);
   if (hash !== undefined && hash !== calculado) throw new Error('O selo não corresponde ao manifesto esperado.');
   await validarArquivosPacote(path.dirname(file), m.arquivos, ['manifesto.json', 'README.md']);
+  // Pacotes da v0.1 não declaram tipo e tinham outro texto de apresentação.
+  if (m.tipo === 'interno') {
+    const leiame = await readFile(await arquivoLocal(root, 'pacotes/' + revisao + '/README.md'), 'utf8');
+    if (leiame !== leiamePacote(revisao)) throw new Error('O README do pacote foi alterado após a montagem.');
+  }
   return { integro: true, autorizadoParaEmissao: false, pacote: revisao, hash: calculado, seloComparado: hash !== undefined };
 }

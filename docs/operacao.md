@@ -26,7 +26,7 @@ Confirme atribuição e instrumento de responsabilidade no início, conforme a a
 
 ## Validações do conteúdo
 
-O catálogo confere completude e consistência de fatos estruturados com fontes. A checagem de recipiente PDF, IFC, DWG, DXF, CSV, XLSX, BCF, JSON, Markdown e texto é uma triagem. Não verifica geometrias, recalcula fórmulas de engenharia nem autentica assinatura inserida no PDF. Use `validacoesExigidas` na especificação de cada papel para exigir o relatório da ferramenta competente. Exemplos de IDs são `assinatura`, `ifc-ids` e `recalculo`.
+O catálogo confere completude e consistência de fatos estruturados com fontes. Arquivos JSON são lidos por inteiro, até 64 MiB. Nos demais formatos de texto a triagem examina o início do arquivo. A checagem de recipiente PDF, IFC, DWG, DXF, CSV, XLSX, BCF, JSON, Markdown e texto é uma triagem. Não verifica geometrias, recalcula fórmulas de engenharia nem autentica assinatura inserida no PDF. Use `validacoesExigidas` na especificação de cada papel para exigir o relatório da ferramenta competente. Exemplos de IDs são `assinatura`, `ifc-ids` e `recalculo`.
 
 Registre em `execucao.pecas.<ID>.validacoes.<papel>.<validação>` a `ferramenta`, `versao`, `cobertura`, `resultado`, `sha256Artefato` e a `evidencia` com arquivo em `insumos/` e localizador. Só use `atendido` quando o relatório comprovar o critério exigido. Se uma assinatura acrescenta bytes ao PDF, o arquivo final precisa da validação aplicada a esses bytes e de registro de revisão atualizado. Assinaturas Ed25519 do fluxo não substituem os instrumentos de assinatura requeridos no documento entregue.
 
@@ -57,7 +57,7 @@ Todos os atos usam `--ator ID --chave ARQUIVO --confianca ARQUIVO`. Use as chave
 
 `producao pacote` monta somente os papéis marcados `externa`. A área interna, em `.engenharia/producao/`, guarda o histórico, as aprovações, as fontes, os metadados e os objetos verificados. Não envie o dossiê interno como se fosse o pacote ao destinatário. A visibilidade é definida por papel de arquivo, não examina ou redige dados pessoais dentro de um PDF. Classifique o conteúdo, acesso e retenção com os responsáveis pelos dados. [LGPD, arts. 6º e 46](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm).
 
-`producao verificar <pasta> --confianca ARQUIVO --hash SELO` verifica arquivos e autorização contra a política independente, sem consultar o registro de revogação. Use `producao historico` para a situação do lote no diário autorizado e `producao auditar <lote>` para conferir o dossiê interno, as decisões e as evidências arquivadas. O formato externo não reaplica nem atesta, por si, os requisitos de engenharia.
+`producao verificar <pasta> --confianca ARQUIVO --hash SELO` verifica arquivos e autorização contra a política independente, sem consultar o registro de revogação. O `manifesto.json` do pacote só pode conter o manifesto e a autorização assinados. Use `producao historico` para a situação do lote no diário autorizado e `producao auditar <lote>` para conferir o dossiê interno, as decisões e as evidências arquivadas. O formato externo não reaplica nem atesta, por si, os requisitos de engenharia.
 
 Registre `producao evento remessa <lote>` com a referência do protocolo realmente ocorrido. Para retirar ou substituir, use `revogacao` ou `substituicao`, e neste último indique `--substituto` já montado e verificável. Nenhum evento modifica o pacote publicado. Comunique o fato pelo canal que rege o trabalho.
 

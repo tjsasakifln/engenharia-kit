@@ -76,6 +76,10 @@ export function validarManifesto(m) {
         new Set(v.insumos).size !== v.insumos.length) {
       erros.push(v.id + ' deve referenciar apenas IDs de insumos existentes e distintos.');
     }
+    if (v.revisoes !== undefined && !(Array.isArray(v.revisoes) &&
+        v.revisoes.every((r) => objeto(r) && preenchido(r.revisao) && digest(r.sha256)))) {
+      erros.push(v.id + ' contém um histórico de revisões inválido.');
+    }
     if (v.conferencia !== null && !conferenciaValida(v.conferencia)) {
       erros.push(v.id + ' contém um registro de revisão inválido.');
     }
@@ -100,6 +104,18 @@ function conferenciaValida(v) {
     preenchido(v.arquivo) && preenchido(v.revisao) && preenchido(v.responsavel) &&
     objeto(v.base) && linha(v.base.fase) && linha(v.base.finalidade) &&
     Array.isArray(v.base.insumos) && v.base.insumos.every(insumoValido);
+}
+
+export const chaveRevisao = (v) => v.normalize('NFC').trim().toLowerCase();
+
+// Códigos de revisão já conferidos nesta peça, com os bytes que cada um identificou.
+export function revisoesConferidas(item) {
+  const lista = Array.isArray(item.revisoes) ? item.revisoes.map(({ revisao, sha256 }) => ({ revisao, sha256 })) : [];
+  const c = item.conferencia;
+  if (c && !lista.some((r) => chaveRevisao(r.revisao) === chaveRevisao(c.revisao) && r.sha256 === c.sha256)) {
+    lista.push({ revisao: c.revisao, sha256: c.sha256 });
+  }
+  return lista;
 }
 
 export function insumoPronto(v) {

@@ -143,7 +143,7 @@ export async function validarEscopo(root, m, p, c, conf, add) {
   };
   for (const t of m.trilhas) {
     const perfil = p.perfis[t];
-    if (!c.aceite.perfis[t]?.includes(perfil) || !conf.doc.perfis.includes(t + ':' + perfil)) {
+    if (!Object.hasOwn(c.aceite.perfis, t) || !c.aceite.perfis[t].includes(perfil) || !conf.doc.perfis.includes(t + ':' + perfil)) {
       erro('PERFIL_NAO_AUTORIZADO', t, 'Selecione um subperfil aprovado no registro independente de confiança.');
     }
     const r = p.responsabilidades[t];
