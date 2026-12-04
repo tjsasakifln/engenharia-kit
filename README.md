@@ -1,5 +1,7 @@
 # Engenharia Kit
 
+> **In English:** Engenharia Kit is a Node.js CLI that sets up a workspace for an engineering deliverable: initial scope, input inventory, production checklists, decision log and an `AGENTS.md` plus skills for Claude Code and Codex. A `producao` mode adds scope acceptance, per-requirement technical review and authorization of an exact set of files. It records the team's controls; it does not size structures or replace a licensed engineer. Docs below are in Portuguese.
+
 Um instalador de trabalhos de engenharia para a CONFENGE. Escolha as trilhas do contrato e receba um espaço de trabalho com escopo inicial, inventário de insumos, roteiros de produção, registro de decisões e um fluxo pronto para usar com assistentes.
 
 Há dois fluxos. `engenharia.json` organiza rascunhos e conferências documentais para uso interno. `producao` controla o aceite de escopo, a revisão técnica por requisito e a autorização de um conjunto exato de arquivos. **Pacote interno não é emissão.** O kit registra e verifica os controles definidos pela equipe. Não dimensiona, não decide a aplicabilidade normativa e não substitui o responsável técnico.
