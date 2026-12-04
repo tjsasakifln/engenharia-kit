@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { arquivoLocal, escreverNovo, hoje, json, lerJson, resumoArquivo, selo } from './io.mjs';
 import {
   baseDaRevisao, caminhoEntregavel, carregarManifesto, chaveRevisao, dadosInsumo, gravarManifesto,
-  digest, revisoesConferidas, insumoPronto, lerManifesto, objeto, preenchido, validarManifesto,
+  digest, revisoesConferidas, insumoPronto, lerManifesto, objeto, preenchido, referenciaLocal, validarManifesto,
 } from './manifesto.mjs';
 import { catalogo, versaoKit } from './projeto.mjs';
 import { codigoPacote, copiarConferido, publicarPasta, validarArquivosPacote } from './pacotes.mjs';
@@ -15,7 +15,9 @@ export async function registrarInsumo(root, id, dados) {
     const m = await carregarManifesto(root);
     const v = m.insumos.find((item) => item.id === id);
     if (!v) throw new Error('Insumo não encontrado: ' + id);
-    Object.assign(v, dados, { estado: 'registrado', motivo: '' });
+    const local = referenciaLocal(dados.referencia);
+    if (local) await arquivoLocal(root, local);
+    Object.assign(v, dados, { referencia: local ?? dados.referencia, estado: 'registrado', motivo: '' });
     await gravarManifesto(root, m);
   });
 }
@@ -41,8 +43,9 @@ export async function dispensar(root, id, motivo) {
 async function baseDocumental(root, m, peca) {
   const base = baseDaRevisao(m, peca);
   for (const insumo of base.insumos) {
-    if (insumo.estado === 'registrado' && insumo.referencia.startsWith('insumos/')) {
-      const r = await resumoArquivo(await arquivoLocal(root, insumo.referencia));
+    const local = insumo.estado === 'registrado' ? referenciaLocal(insumo.referencia) : null;
+    if (local) {
+      const r = await resumoArquivo(await arquivoLocal(root, local));
       if (!r.bytes) throw new Error('Insumo local vazio: ' + insumo.id);
       insumo.sha256 = r.sha256;
     }
@@ -236,15 +239,19 @@ export async function verificarPacoteInterno(root, revisao, hash) {
   if (!codigoPacote(revisao) || (hash !== undefined && !digest(hash))) throw new Error('Código de pacote ou selo inválido.');
   const file = await arquivoLocal(root, 'pacotes/' + revisao + '/manifesto.json');
   const m = await lerJson(file, 'Manifesto do pacote interno');
-  if (!objeto(m) || m.versao !== 1 || m.pacote !== revisao || (m.tipo !== undefined && m.tipo !== 'interno') ||
-      (m.autorizadoParaEmissao !== undefined && m.autorizadoParaEmissao !== false)) {
+  // Só um pacote montado pela v0.1 pode omitir tipo e aviso. Remover esses campos de um pacote
+  // atual não pode dispensar a comparação do README que declara a não autorização.
+  const legado = objeto(m) && m.tipo === undefined && m.autorizadoParaEmissao === undefined &&
+    typeof m.kit === 'string' && /^0\.1\.\d+$/u.test(m.kit);
+  if (!objeto(m) || m.versao !== 1 || m.pacote !== revisao ||
+      (!legado && (m.tipo !== 'interno' || m.autorizadoParaEmissao !== false))) {
     throw new Error('Manifesto de pacote interno inválido.');
   }
   const calculado = selo(m);
   if (hash !== undefined && hash !== calculado) throw new Error('O selo não corresponde ao manifesto esperado.');
   await validarArquivosPacote(path.dirname(file), m.arquivos, ['manifesto.json', 'README.md']);
   // Pacotes da v0.1 não declaram tipo e tinham outro texto de apresentação.
-  if (m.tipo === 'interno') {
+  if (!legado) {
     const leiame = await readFile(await arquivoLocal(root, 'pacotes/' + revisao + '/README.md'), 'utf8');
     if (leiame !== leiamePacote(revisao)) throw new Error('O README do pacote foi alterado após a montagem.');
   }

@@ -18,6 +18,19 @@ export function caminhoEntregavel(caminho) {
   return caminho;
 }
 
+// Referências que apontam para a pasta local de insumos são fixadas por SHA-256.
+// Grafias alternativas ("./insumos/", "Insumos/", "insumos\\") escapariam dessa fixação:
+// a primeira é normalizada e as demais são recusadas.
+export function referenciaLocal(ref) {
+  if (typeof ref !== 'string') return null;
+  const semPonto = ref.replace(/^(?:\.\/)+/u, '');
+  if (semPonto.startsWith('insumos/')) return semPonto;
+  if (/^(?:\.[\\/])*insumos[\\/]/iu.test(ref)) {
+    throw new Error('Referência local ambígua: ' + ref + '. Use o caminho exato insumos/… com "/".');
+  }
+  return null;
+}
+
 export function dadosInsumo(item) {
   return Object.fromEntries(['id', 'estado', 'origem', 'revisao', 'referencia', 'motivo']
     .map((chave) => [chave, item[chave]]));
