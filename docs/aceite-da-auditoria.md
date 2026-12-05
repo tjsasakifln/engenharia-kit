@@ -13,3 +13,16 @@ O [relatório original](auditoria-v0.1/auditoria.md), os ensaios e os resultados
 | A7 · Erro sem contrato de automação | JSON para erros operacionais no check, códigos por etapa nos bloqueios de produção. | G15 e formas inválidas de confiança, plano e registro. |
 
 Os casos por peça foram convertidos em inconsistências nos **dados estruturados**. A esteira não extrai conclusões de texto solto nem certifica cálculos. Esta cobertura é evidência de regressão do software. Os critérios, a competência dos profissionais e a interpretação de normas permanecem no aceite do caso concreto.
+
+## Casos de borda da segunda revisão (v0.2.2)
+
+| Caso | Correção | Regressão |
+| --- | --- | --- |
+| Assinatura válida com trilhas parciais aceita como autoria, revisão, escopo, coordenação ou liberação | `encontrarEvento` exige as trilhas exatas do ato | B01, B02 |
+| Verificador independente aceitava autorização que não cobria a trilha de todas as peças | `verificarPasta` mapeia cada peça à trilha pelo catálogo | B03 |
+| Início confirmado antes do `inicioEm` declarado | CLI recusa; `check` e `auditar` ignoram a confirmação antecipada | B04 |
+| Autorrevisão com segundo ID e outra chave da mesma pessoa | Independência compara a credencial normalizada | B05 |
+| Vigência de ator avaliada em UTC, adiantando o início em fusos negativos | Campo opcional `fuso` no registro de confiança | B06 |
+| Remover `tipo` do pacote interno dispensava a comparação do aviso de não autorização | Legado só para manifestos com `kit` 0.1.x | B07 |
+| Arquivo de texto com cauda binária ou UTF-8 truncado após 64 KiB | Leitura integral dos formatos textuais | B08 |
+| `./insumos/…` não era fixado por SHA-256 e a peça continuava conferida após troca do insumo | Normalização e recusa de grafias ambíguas | B09 |

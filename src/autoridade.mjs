@@ -12,8 +12,19 @@ const papeis = {
 };
 export const instante = (v) => typeof v === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/u.test(v) &&
   Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === (v.length === 20 ? v.slice(0, -1) + '.000Z' : v);
-const ativos = (a, timestamp) => timestamp.slice(0, 10) >= a.desde && timestamp.slice(0, 10) <= a.ate &&
-  (!a.revogadoEm || Date.parse(timestamp) < Date.parse(a.revogadoEm));
+// Fuso em que "desde" e "ate" foram definidos. Sem ele, as datas valem em UTC, como na v0.2.1.
+const fusoValido = (v) => v === undefined || v === 'Z' || (typeof v === 'string' && /^[+-](?:0\d|1[0-4]):[0-5]\d$/u.test(v));
+function minutosDoFuso(v) {
+  if (v === undefined || v === 'Z') return 0;
+  const [h, m] = v.slice(1).split(':').map(Number);
+  return (v[0] === '-' ? -1 : 1) * (h * 60 + m);
+}
+const dataNoFuso = (timestamp, fuso) => new Date(Date.parse(timestamp) + minutosDoFuso(fuso) * 60000).toISOString().slice(0, 10);
+function ativos(a, timestamp, fuso) {
+  const dia = dataNoFuso(timestamp, fuso);
+  return dia >= a.desde && dia <= a.ate && (!a.revogadoEm || Date.parse(timestamp) < Date.parse(a.revogadoEm));
+}
+const pessoa = (v) => v.normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase();
 const assinaturaOk = (v) => typeof v === 'string' && /^[A-Za-z0-9+/]{86}==$/u.test(v);
 const lista = (v, regra) => Array.isArray(v) && v.every(regra) && new Set(v).size === v.length;
 
@@ -30,6 +41,7 @@ export async function carregarConfianca(file, localNaoConfiavel, hash) {
       !lista(doc.perfis, (p) => typeof p === 'string' && /^[a-z0-9-]+:[a-z0-9-]+$/u.test(p)) || !Array.isArray(doc.atores)) {
     throw new Error('Registro de confiança inválido.');
   }
+  if (!fusoValido(doc.fuso)) throw new Error('Registro de confiança com fuso inválido. Use "Z" ou ±HH:MM, como "-03:00".');
   const calculado = selo(doc);
   if (hash !== undefined && (!digest(hash) || hash !== calculado)) throw new Error('O registro de confiança não corresponde ao selo esperado.');
   const atores = new Map();
@@ -51,7 +63,7 @@ export async function carregarConfianca(file, localNaoConfiavel, hash) {
     atores.set(a.id, { ...a, chave });
   }
   if (!atores.size) throw new Error('Registro de confiança sem atores.');
-  return { doc, hash: calculado, atores };
+  return { doc, hash: calculado, atores, fuso: doc.fuso };
 }
 
 function conteudo(e) {
@@ -61,9 +73,19 @@ function conteudo(e) {
 
 export function autoriza(confianca, ator, tipo, trilhas, quando = new Date().toISOString()) {
   const a = confianca.atores.get(ator);
-  return Boolean(a && Object.hasOwn(papeis, tipo) && a.papeis.includes(papeis[tipo]) && ativos(a, quando) &&
-    (a.trilhas.includes('*') || trilhas.every((t) => a.trilhas.includes(t))));
+  return Boolean(a && Object.hasOwn(papeis, tipo) && a.papeis.includes(papeis[tipo]) && ativos(a, quando, confianca.fuso) &&
+    Array.isArray(trilhas) && trilhas.length > 0 && (a.trilhas.includes('*') || trilhas.every((t) => a.trilhas.includes(t))));
 }
+
+// Dois IDs com a mesma credencial são a mesma pessoa para fins de independência.
+export function mesmaPessoa(confianca, x, y) {
+  if (x === y) return true;
+  const a = confianca.atores.get(x);
+  const b = confianca.atores.get(y);
+  return Boolean(a && b && pessoa(a.credencial) === pessoa(b.credencial));
+}
+
+export const mesmasTrilhas = (a, b) => Array.isArray(a) && Array.isArray(b) && selo([...a].sort()) === selo([...b].sort());
 
 export function verificarEvento(e, confianca, agora = new Date().toISOString()) {
   if (!objeto(e) || e.versao !== 1 || !Number.isSafeInteger(e.seq) || e.seq < 1 || !Object.hasOwn(papeis, e.tipo) ||
@@ -96,9 +118,11 @@ export async function lerRegistro(root, confianca, cabeca) {
   return eventos;
 }
 
-export function encontrarEvento(evs, conf, tipo, objeto, alvo, filtro = () => true) {
+// O evento só vale se as trilhas assinadas forem exatamente as do ato. Uma assinatura válida
+// com trilhas parciais não pode aprovar peça ou conjunto que inclua outra trilha.
+export function encontrarEvento(evs, conf, tipo, objeto, alvo, trilhas, filtro = () => true) {
   return evs.findLast((e) => e.tipo === tipo && e.objeto === objeto && e.alvo === alvo && e.politica === conf.hash &&
-    autoriza(conf, e.ator, tipo, e.trilhas) && filtro(e));
+    mesmasTrilhas(e.trilhas, trilhas) && autoriza(conf, e.ator, tipo, e.trilhas) && filtro(e));
 }
 
 export async function anexarEvento(root, eventos, confianca, acao, chaveFile, antesDeGravar) {
@@ -112,7 +136,7 @@ export async function anexarEvento(root, eventos, confianca, acao, chaveFile, an
   if (chave.asymmetricKeyType !== 'ed25519' || !createPublicKey(chave).equals(confianca.atores.get(ator).chave)) {
     throw new Error('A chave privada não corresponde à identidade autorizada.');
   }
-  const existente = encontrarEvento(eventos, confianca, tipo, id, alvo, (e) => e.ator === ator && selo(e.dados) === selo(dados));
+  const existente = encontrarEvento(eventos, confianca, tipo, id, alvo, trilhas, (e) => e.ator === ator && selo(e.dados) === selo(dados));
   if (existente) return { evento: existente, repetido: true, cabeca: eventos.at(-1).hash };
   if (antesDeGravar) await antesDeGravar();
   const corpo = {

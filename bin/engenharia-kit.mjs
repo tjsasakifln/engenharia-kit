@@ -40,6 +40,7 @@ function ajuda(cmd) {
     '',
     ...Object.values(USO).map((uso) => '  engenharia-kit ' + uso),
     '  engenharia-kit producao --help',
+    '  engenharia-kit laudo --help',
     '',
     'Em init, --dir indica a pasta-pai. Nos demais comandos indica a pasta do trabalho.',
     'check retorna 1 se houver inconsistências ou pendências documentais.',
@@ -71,6 +72,7 @@ async function executar([cmd, ...args]) {
   if (!cmd || ['-h', '--help', 'ajuda', 'help'].includes(cmd)) return ajuda();
   if (cmd === '--version' || cmd === '-v') return console.log(versaoKit);
   if (cmd === 'producao') return (await import('../src/producao-cli.mjs')).executarProducao(args);
+  if (cmd === 'laudo') return (await import('../src/laudo-cli.mjs')).executarLaudo(args);
   if (!Object.hasOwn(ACOES, cmd)) throw new Error('Comando desconhecido: ' + cmd + '. Consulte --help.');
   const { pos = 0, strings = [], bool = [] } = ACOES[cmd];
   const options = Object.fromEntries([

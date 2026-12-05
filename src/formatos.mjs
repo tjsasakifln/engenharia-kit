@@ -33,6 +33,26 @@ function zipTem(tail, tamanho, nomesObrigatorios) {
   return p === fim && nomesObrigatorios.every((v) => nomes.has(v));
 }
 
+async function textoIntegro(fd, size, inicio) {
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const bloco = Buffer.alloc(1024 * 1024);
+  let pos = 0;
+  try {
+    let atual = inicio;
+    while (pos < size) {
+      if (atual.includes(0)) return false;
+      pos += atual.length;
+      decoder.decode(atual, { stream: pos < size });
+      if (pos >= size) break;
+      const { bytesRead } = await fd.read(bloco, 0, Math.min(bloco.length, size - pos), pos);
+      if (!bytesRead) return false;
+      atual = bloco.subarray(0, bytesRead);
+    }
+    decoder.decode();
+    return pos === size;
+  } catch { return false; }
+}
+
 // Verificação de recipiente, não validação geométrica, de fórmulas ou de assinatura do documento.
 export async function verificarFormato(arquivo, tipo) {
   if (!formatos.has(tipo) || path.extname(arquivo).slice(1).toLowerCase() !== tipo) return false;
@@ -69,10 +89,10 @@ export async function verificarFormato(arquivo, tipo) {
         return true;
       } catch { return false; }
     }
-    if (inicio.includes(0)) return false;
-    let txt;
-    try { txt = new TextDecoder('utf-8', { fatal: true }).decode(inicio, { stream: size > inicio.length }); }
-    catch { return false; }
+    // Texto: o arquivo inteiro precisa ser UTF-8 válido e sem NUL. Uma cauda binária depois
+    // de um cabeçalho textual não passa por memória ou planilha de texto.
+    if (!await textoIntegro(fd, size, inicio)) return false;
+    const txt = new TextDecoder('utf-8').decode(inicio);
     if (!txt.trim()) return false;
     if (tipo === 'dxf') return /^\s*0\s+SECTION\s+/u.test(txt);
     if (tipo === 'csv') {

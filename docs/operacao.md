@@ -26,7 +26,7 @@ Confirme atribuição e instrumento de responsabilidade no início, conforme a a
 
 ## Validações do conteúdo
 
-O catálogo confere completude e consistência de fatos estruturados com fontes. Arquivos JSON são lidos por inteiro, até 64 MiB. Nos demais formatos de texto a triagem examina o início do arquivo. A checagem de recipiente PDF, IFC, DWG, DXF, CSV, XLSX, BCF, JSON, Markdown e texto é uma triagem. Não verifica geometrias, recalcula fórmulas de engenharia nem autentica assinatura inserida no PDF. Use `validacoesExigidas` na especificação de cada papel para exigir o relatório da ferramenta competente. Exemplos de IDs são `assinatura`, `ifc-ids` e `recalculo`.
+O catálogo confere completude e consistência de fatos estruturados com fontes. Arquivos JSON são lidos por inteiro, até 64 MiB. Markdown, texto, CSV e DXF são lidos por inteiro: o arquivo todo precisa ser UTF-8 válido e sem bytes nulos. A checagem de recipiente PDF, IFC, DWG, DXF, CSV, XLSX, BCF, JSON, Markdown e texto é uma triagem. Não verifica geometrias, recalcula fórmulas de engenharia nem autentica assinatura inserida no PDF. Use `validacoesExigidas` na especificação de cada papel para exigir o relatório da ferramenta competente. Exemplos de IDs são `assinatura`, `ifc-ids` e `recalculo`.
 
 Registre em `execucao.pecas.<ID>.validacoes.<papel>.<validação>` a `ferramenta`, `versao`, `cobertura`, `resultado`, `sha256Artefato` e a `evidencia` com arquivo em `insumos/` e localizador. Só use `atendido` quando o relatório comprovar o critério exigido. Se uma assinatura acrescenta bytes ao PDF, o arquivo final precisa da validação aplicada a esses bytes e de registro de revisão atualizado. Assinaturas Ed25519 do fluxo não substituem os instrumentos de assinatura requeridos no documento entregue.
 
@@ -34,7 +34,9 @@ O relatório de compatibilização, por exemplo, ainda exige julgamento sobre co
 
 ## Registro independente de confiança
 
-A organização mantém a política fora de cada trabalho e pacote. O arquivo tem `versao: 1`, `organizacao`, `ambiente` (`ensaio` ou `operacional`), a lista `perfis` no formato `trilha:subperfil` e a lista `atores`. Cada ator tem `id` estável, `papeis`, `trilhas`, `credencial` (referência que o gestor conferiu), `desde` e `ate` em AAAA-MM-DD, e `chavePublica` em PEM Ed25519. Pode conter `revogadoEm` em UTC. As trilhas podem ser delimitadas ou globais `["*"]`.
+A organização mantém a política fora de cada trabalho e pacote. O arquivo tem `versao: 1`, `organizacao`, `ambiente` (`ensaio` ou `operacional`), a lista `perfis` no formato `trilha:subperfil` e a lista `atores`. Cada ator tem `id` estável, `papeis`, `trilhas`, `credencial` (referência que o gestor conferiu), `desde` e `ate` em AAAA-MM-DD, e `chavePublica` em PEM Ed25519. Pode conter `revogadoEm` em UTC. As trilhas podem ser delimitadas ou globais `["*"]`. O campo opcional `fuso` (`"Z"` ou `±HH:MM`, por exemplo `"-03:00"`) indica em que fuso valem `desde` e `ate`. Sem ele, as datas valem em UTC: no Brasil, um ator com `desde: 2027-01-01` assinaria a partir de 21h de 31/12. Declarar `fuso` muda o selo da política e exige novas assinaturas.
+
+A `credencial` identifica a pessoa. Dois IDs com a mesma credencial, desconsiderando caixa e espaços, são tratados como a mesma pessoa na regra de revisão independente. Use a referência de registro profissional, não um texto genérico.
 
 Cadastre somente identidades, chaves públicas, atribuições e perfis confirmados. Não confie num arquivo que veio junto com o pacote. Distribua o selo da política por canal independente e use `--hash-confianca` na validação. Não compartilhe chaves privadas nem as coloque na pasta do trabalho. Se alterar a política, as autorizações correntes precisam de novas assinaturas. Guarde as versões da política e as chaves públicas históricas. Retirar chaves antigas da política que verifica o diário pode tornar seus eventos não verificáveis, enquanto preservá-las com a data correta de revogação mantém verificações históricas.
 
@@ -47,17 +49,17 @@ Use `engenharia-kit producao check --confianca ARQUIVO --json` durante a produç
 | Ato | Papel e alvo |
 | --- | --- |
 | `producao assinar escopo` | Papel `escopo` confirma a versão contratual, a matriz, o enquadramento e as peças esperadas. |
-| `producao assinar inicio <trilha>` | `responsavel` indicado confirma a responsabilidade e a prova do início para sua trilha. |
+| `producao assinar inicio <trilha>` | `responsavel` indicado confirma a responsabilidade e a prova do início para sua trilha. A confirmação só é aceita a partir de `inicioEm`. |
 | `producao assinar autor <peça>` | `autor` confirma a peça, seus bytes, as fontes e as dependências. |
-| `producao assinar revisao <peça>` | `revisor` confirma o exame realizado e seus limites em `--nota`. Se o escopo exige independência, autor e revisor são identidades e chaves distintas. |
+| `producao assinar revisao <peça>` | `revisor` confirma o exame realizado e seus limites em `--nota`. Se o escopo exige independência, autor e revisor são identidades, chaves e credenciais distintas. |
 | `producao assinar coordenacao` | `coordenador` confirma a consistência do conjunto e o tratamento das pendências. Inclui `--nota`. |
 | `producao assinar liberar` | `emissor` autoriza o lote para o destinatário e uso definidos, arquivando dossiê e bytes conferidos em área interna. Uma revisão autorizada não pode identificar outros bytes. |
 
-Todos os atos usam `--ator ID --chave ARQUIVO --confianca ARQUIVO`. Use as chaves e identidades da organização apenas para atos que as pessoas designadas efetivamente praticaram. Assistentes podem preparar verificações e explicitar lacunas, mas não usar chaves de responsáveis nem assinar em nome deles.
+Todos os atos usam `--ator ID --chave ARQUIVO --confianca ARQUIVO`. Cada decisão só vale se as trilhas assinadas forem exatamente as do ato: a da trilha para `inicio`, a da peça para `autor` e `revisao`, e todas as do trabalho para `escopo`, `coordenacao` e `liberar`. Uma assinatura válida com trilhas parciais é ignorada pelo `check` e recusada pelo verificador. Use as chaves e identidades da organização apenas para atos que as pessoas designadas efetivamente praticaram. Assistentes podem preparar verificações e explicitar lacunas, mas não usar chaves de responsáveis nem assinar em nome deles.
 
 `producao pacote` monta somente os papéis marcados `externa`. A área interna, em `.engenharia/producao/`, guarda o histórico, as aprovações, as fontes, os metadados e os objetos verificados. Não envie o dossiê interno como se fosse o pacote ao destinatário. A visibilidade é definida por papel de arquivo, não examina ou redige dados pessoais dentro de um PDF. Classifique o conteúdo, acesso e retenção com os responsáveis pelos dados. [LGPD, arts. 6º e 46](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm).
 
-`producao verificar <pasta> --confianca ARQUIVO --hash SELO` verifica arquivos e autorização contra a política independente, sem consultar o registro de revogação. O `manifesto.json` do pacote só pode conter o manifesto e a autorização assinados. Use `producao historico` para a situação do lote no diário autorizado e `producao auditar <lote>` para conferir o dossiê interno, as decisões e as evidências arquivadas. O formato externo não reaplica nem atesta, por si, os requisitos de engenharia.
+`producao verificar <pasta> --confianca ARQUIVO --hash SELO` verifica arquivos e autorização contra a política independente, sem consultar o registro de revogação. Também confere, pelo catálogo desta versão do kit, que as trilhas autorizadas cobrem cada peça do pacote. O `manifesto.json` do pacote só pode conter o manifesto e a autorização assinados. Use `producao historico` para a situação do lote no diário autorizado e `producao auditar <lote>` para conferir o dossiê interno, as decisões e as evidências arquivadas. O formato externo não reaplica nem atesta, por si, os requisitos de engenharia.
 
 Registre `producao evento remessa <lote>` com a referência do protocolo realmente ocorrido. Para retirar ou substituir, use `revogacao` ou `substituicao`, e neste último indique `--substituto` já montado e verificável. Nenhum evento modifica o pacote publicado. Comunique o fato pelo canal que rege o trabalho.
 
@@ -65,6 +67,6 @@ Registre `producao evento remessa <lote>` com a referência do protocolo realmen
 
 - Faça cópia de segurança dos trabalhos e do registro independente. Registre os selos fora da pasta de trabalho.
 - `atualizar` altera apenas skills gerenciadas. As regras do `.gitignore` novo não se aplicam retroativamente a um trabalho existente nem removem dados que já foram versionados. Compare as regras atuais e o inventário Git ao migrar.
-- Conferências documentais antigas podem pedir novo registro. A versão nova fixa a identidade do trabalho e o conteúdo de referências locais. A conferência antiga não autoriza o fluxo `producao`.
+- Conferências documentais antigas podem pedir novo registro. A versão nova fixa a identidade do trabalho e o conteúdo de referências locais. Desde a v0.2.2, `./insumos/…` também é fixado por SHA-256, o que pode pedir nova conferência de peças que usavam essa grafia. Grafias como `Insumos/…` ou `insumos\…` são recusadas. A conferência antiga não autoriza o fluxo `producao`.
 - Se a montagem for interrompida, a pasta intermediária não é uma entrega. Reexecute com o mesmo ID. A CLI retoma desde o começo e nunca sobrescreve um pacote concluído. Um diretório incompleto deixado pela v0.1 pode precisar ser separado manualmente após conferir que não é a entrega efetiva.
 - Antes do uso real, valide com o responsável um caso aceito e um caso negativo conhecido de cada peça do perfil. Comece por estruturas de concreto e compatibilização. A demonstração e os testes são sintéticos e não homologam todos os subperfis.

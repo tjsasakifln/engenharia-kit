@@ -1,0 +1,35 @@
+{
+  "versao": 1,
+  "modelo": "laudo-pericial-judicial",
+  "papel": "perito-do-juizo",
+  "processo": {
+    "numero": "",
+    "juizo": "",
+    "nomeacao": { "data": "", "folha": "" },
+    "objetoDesignado": ""
+  },
+  "perito": {
+    "nome": "",
+    "titulo": "",
+    "conselho": "CREA",
+    "registro": "",
+    "uf": "",
+    "responsabilidade": { "tipo": "ART", "numero": "" }
+  },
+  "imparcialidade": { "impedimento": "", "suspeicao": "", "verificadoEm": "", "fundamento": "" },
+  "assistentes": [],
+  "prazo": { "dataLimite": "", "fixacao": "", "prorrogacao": null, "entrega": "", "audiencia": null },
+  "diligencias": [],
+  "quesitosNosAutos": {},
+  "quesitos": [],
+  "secoes": { "objeto": "", "analise": "", "conclusao": "" },
+  "metodo": { "localizador": "", "descricao": "", "aceitacao": "", "fundamentos": [] },
+  "normas": [],
+  "anexos": [],
+  "revisao": {
+    "revisor": "", "data": "", "nota": "",
+    "linguagemSimplesECoerente": false, "dentroDaDesignacao": false,
+    "semOpiniaoPessoal": false, "conclusoesDecorremDaAnalise": false
+  },
+  "laudo": { "arquivo": "" }
+}

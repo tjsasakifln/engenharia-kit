@@ -33,7 +33,7 @@ export async function construirPiloto(pai, { trilhas = 'estruturas,compatibiliza
     await writeFile(chave, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
     chaves[idAtor] = chave;
     atores.push({
-      id: idAtor, papeis, trilhas: ['*'], credencial: 'Identidade fictícia sem habilitação real',
+      id: idAtor, papeis, trilhas: ['*'], credencial: 'Identidade fictícia sem habilitação real · ' + idAtor,
       desde: '2000-01-01', ate: '2099-01-01',
       chavePublica: publicKey.export({ type: 'spki', format: 'pem' }),
     });

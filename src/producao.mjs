@@ -4,7 +4,7 @@ import { copyFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { arquivoLocal, escreverAtomico, escreverNovo, info, json, lerJson, pastaLocal, resumoArquivo, selo, sincronizar } from './io.mjs';
 import { carregarManifesto, digest, objeto, slug } from './manifesto.mjs';
-import { anexarEvento, carregarConfianca, encontrarEvento, lerRegistro, verificarEvento } from './autoridade.mjs';
+import { anexarEvento, carregarConfianca, encontrarEvento, lerRegistro, mesmaPessoa, mesmasTrilhas, verificarEvento } from './autoridade.mjs';
 import { codigoPacote, copiarConferido, publicarPasta, validarArquivosPacote } from './pacotes.mjs';
 import { catalogosProducao, lerPlano, texto, validarEscopo } from './planejamento.mjs';
 import { validarExecucao } from './evidencias.mjs';
@@ -26,6 +26,9 @@ function retirada(eventos, lote, digestLote) {
   return eventos.findLast((e) => ['revogacao', 'substituicao'].includes(e.tipo) &&
     e.objeto === lote && e.dados.manifesto === digestLote);
 }
+
+// A confirmação de início não pode anteceder o início declarado da responsabilidade técnica.
+const inicioNoPrazo = (e, r) => Date.parse(e.quando) >= Date.parse(r?.inicioEm);
 
 function projetarManifesto(d, ambiente) {
   const e = d.escopo.escopo;
@@ -53,14 +56,15 @@ export async function avaliarProducao(root, opts) {
   const exec = esc ? await validarExecucao(root, m, p, c, esc, add) : null;
   const documental = Boolean(escopoValido && exec?.pecas.size === esc.ativas.size &&
     !achados.some((i) => i.etapa === 'verificacao'));
-  const escopo = escopoValido && encontrarEvento(evs, conf, 'escopo', m.trabalho.id, esc.hash);
+  const escopo = escopoValido && encontrarEvento(evs, conf, 'escopo', m.trabalho.id, esc.hash, m.trilhas);
   if (!escopo) add('escopo', 'ESCOPO_NAO_APROVADO', null, 'A versão atual do escopo não tem aprovação verificável.');
   const inicios = new Map();
   const alvosInicio = new Map();
   for (const t of m.trilhas) {
     const alvo = escopo && selo({ escopo: escopo.hash, trilha: t });
     if (alvo) alvosInicio.set(t, alvo);
-    const a = alvo && encontrarEvento(evs, conf, 'inicio', t, alvo, (r) => r.ator === p.responsabilidades[t].ator);
+    const resp = p.responsabilidades[t];
+    const a = alvo && encontrarEvento(evs, conf, 'inicio', t, alvo, [t], (r) => r.ator === resp.ator && inicioNoPrazo(r, resp));
     if (a) inicios.set(t, a);
     else add('inicio', 'INICIO_NAO_CONFIRMADO', t, 'Falta confirmação do responsável desta trilha no escopo atual.');
   }
@@ -73,13 +77,13 @@ export async function avaliarProducao(root, opts) {
     const comInicio = inicios.get(v.trilha);
     const alvo = prod && comInicio && selo({ peca: prod.hash, inicio: comInicio.hash });
     if (alvo) alvosAutor.set(id, alvo);
-    const u = alvo && encontrarEvento(evs, conf, 'autor', id, alvo);
+    const u = alvo && encontrarEvento(evs, conf, 'autor', id, alvo, [v.trilha]);
     if (u) autores.set(id, u);
     else add('autoria', 'AUTORIA_NAO_CONFIRMADA', id, 'Sem autoria assinada na base atual da peça.');
     const rv = u && selo({ peca: prod.hash, autoria: u.hash });
     if (rv) alvosRevisor.set(id, rv);
-    const a = rv && encontrarEvento(evs, conf, 'revisao', id, rv,
-      (r) => (!p.escopo.revisaoIndependente || r.ator !== u.ator) && texto(r.dados.nota));
+    const a = rv && encontrarEvento(evs, conf, 'revisao', id, rv, [v.trilha],
+      (r) => (!p.escopo.revisaoIndependente || !mesmaPessoa(conf, r.ator, u.ator)) && texto(r.dados.nota));
     if (a) revisores.set(id, a);
     else add('revisao', 'REVISAO_NAO_CONFIRMADA', id, 'Falta decisão técnica assinada para a peça e a revisão atuais.');
   }
@@ -89,7 +93,7 @@ export async function avaliarProducao(root, opts) {
     revisores: [...revisores.values()].map((e) => e.hash),
     pendencias: exec.pendencias,
   });
-  const coord = alvoCoord && encontrarEvento(evs, conf, 'coordenacao', m.trabalho.id, alvoCoord, (r) => texto(r.dados.nota));
+  const coord = alvoCoord && encontrarEvento(evs, conf, 'coordenacao', m.trabalho.id, alvoCoord, m.trilhas, (r) => texto(r.dados.nota));
   if (!coord) add('coordenacao', 'COORDENACAO_NAO_CONFIRMADA', null, 'O conjunto e o fechamento das pendências ainda precisam de coordenação assinada.');
 
   let dossie, manifesto, liberacao;
@@ -101,7 +105,7 @@ export async function avaliarProducao(root, opts) {
     };
     manifesto = projetarManifesto(dossie, conf.doc.ambiente);
     const alvo = selo(manifesto);
-    liberacao = encontrarEvento(evs, conf, 'liberar', manifesto.lote, alvo, (e) => selo(e.dados.manifesto) === alvo);
+    liberacao = encontrarEvento(evs, conf, 'liberar', manifesto.lote, alvo, m.trilhas, (e) => selo(e.dados.manifesto) === alvo);
     if (retirada(evs, manifesto.lote, alvo)) {
       add('liberacao', 'LOTE_RETIRADO', manifesto.lote, 'Autorização retirada ou substituída. Use novo lote para outro conjunto.');
       liberacao = null;
@@ -230,14 +234,19 @@ export async function assinarProducao(root, tipo, id, opts) {
     } else if (tipo === 'inicio') {
       alvo = k.alvosInicio.get(id);
       trilhas = [id];
-      if (k.p.responsabilidades?.[id]?.ator !== ator) throw new Error('O início deve ser confirmado pelo responsável indicado no escopo.');
+      const resp = k.p.responsabilidades?.[id];
+      if (resp?.ator !== ator) throw new Error('O início deve ser confirmado pelo responsável indicado no escopo.');
+      if (Date.parse(resp.inicioEm) > Date.now()) {
+        throw new Error('O início declarado da responsabilidade (' + resp.inicioEm + ') ainda não chegou.');
+      }
     } else if (tipo === 'autor' || tipo === 'revisao') {
       alvo = (tipo === 'autor' ? k.alvosAutor : k.alvosRevisor).get(id);
       trilhas = [k.esc?.ativas.get(id)?.trilha];
       if (tipo === 'revisao') {
         if (!texto(nota)) throw new Error('Registre em --nota a decisão técnica e seus limites.');
-        if (k.p.escopo?.revisaoIndependente && k.autores.get(id)?.ator === ator) {
-          throw new Error('O escopo exige revisor distinto do autor.');
+        const autor = k.autores.get(id)?.ator;
+        if (k.p.escopo?.revisaoIndependente && autor !== undefined && mesmaPessoa(k.conf, autor, ator)) {
+          throw new Error('O escopo exige revisor distinto do autor, inclusive pela credencial.');
         }
         dados = { nota };
       }
@@ -268,6 +277,13 @@ export async function assinarProducao(root, tipo, id, opts) {
   });
 }
 
+// A autorização precisa cobrir a trilha de cada peça entregue, segundo o catálogo desta versão do kit.
+async function trilhasCobertas(m, e) {
+  const { todos } = await catalogosProducao();
+  if (!Array.isArray(m.arquivos)) return false;
+  return m.arquivos.every((a) => objeto(a) && e.trilhas.includes(todos.get(a.id)?.trilha));
+}
+
 async function verificarPasta(root, conf, esperado) {
   const f = await arquivoLocal(root, ARQUIVO);
   const doc = await lerJson(f, 'Manifesto de autorização');
@@ -280,6 +296,7 @@ async function verificarPasta(root, conf, esperado) {
       e.alvo !== selo(m) || selo(e.dados?.manifesto) !== e.alvo || !verificarEvento(e, conf)) {
     throw new Error('Manifesto ou autorização não verificável com esta política independente.');
   }
+  if (!await trilhasCobertas(m, e)) throw new Error('A autorização não cobre a trilha de todas as peças do pacote.');
   if (esperado !== undefined && (!digest(esperado) || esperado !== e.alvo)) throw new Error('Selo diferente do esperado.');
   await validarArquivosPacote(root, m.arquivos, [ARQUIVO]);
   return { manifesto: m, autorizacao: e, hash: e.alvo };
@@ -357,6 +374,11 @@ export async function registrarOcorrencia(root, tipo, lote, opts) {
 }
 
 export async function historicoProducao(root, opts) {
+  const { conf, ...h } = await historicoComConfianca(root, opts);
+  return h;
+}
+
+async function historicoComConfianca(root, opts) {
   const conf = await carregarConfianca(opts.confianca, root, opts.hashConfianca);
   const evs = await lerRegistro(root, conf, opts.cabeca);
   const lotes = evs.filter((e) => e.tipo === 'liberar').map((e) => {
@@ -365,12 +387,12 @@ export async function historicoProducao(root, opts) {
     return { lote: e.objeto, hash: e.alvo, estado: fim?.tipo ?? (remessa ? 'remessa-registrada' : 'autorizado'),
       referencia: (fim ?? remessa)?.dados.referencia ?? null, substituto: fim?.dados.substituto ?? null };
   });
-  return { ambiente: conf.doc.ambiente, politica: conf.hash, cabeca: evs.at(-1)?.hash ?? null, eventos: evs, lotes };
+  return { conf, ambiente: conf.doc.ambiente, politica: conf.hash, cabeca: evs.at(-1)?.hash ?? null, eventos: evs, lotes };
 }
 
 export async function auditarLote(root, lote, opts) {
   if (!codigoPacote(lote)) throw new Error('Código de lote inválido.');
-  const hist = await historicoProducao(root, opts);
+  const hist = await historicoComConfianca(root, opts);
   const registro = hist.lotes.find((l) => l.lote === lote);
   const cert = hist.eventos.find((e) => e.tipo === 'liberar' && e.objeto === lote);
   if (!registro || !cert) throw new Error('Lote ausente no histórico verificável.');
@@ -397,10 +419,11 @@ export async function auditarLote(root, lote, opts) {
   const ctx = baseline.escopo;
   const hEsc = selo({ baseline, provas: d.provasEscopo, politica: hist.politica });
   const trilhas = selo(ctx.trilhas);
-  if (selo(cert.trilhas) !== trilhas) throw new Error('A autorização não cobre todas as trilhas do dossiê.');
+  if (!mesmasTrilhas(cert.trilhas, ctx.trilhas)) throw new Error('A autorização não cobre todas as trilhas do dossiê.');
   const aEsc = confirmar('escopo', ctx.trabalho.id, hEsc, (e) => selo(e.trilhas) === trilhas);
   const inicio = new Map(ctx.trilhas.map((t) => [t, confirmar('inicio', t, selo({ escopo: aEsc.hash, trilha: t }),
-    (e) => e.ator === baseline.responsabilidades[t]?.ator && selo(e.trilhas) === selo([t]) && e.seq > aEsc.seq)]));
+    (e) => e.ator === baseline.responsabilidades[t]?.ator && selo(e.trilhas) === selo([t]) && e.seq > aEsc.seq &&
+      inicioNoPrazo(e, baseline.responsabilidades[t]))]));
   const itens = new Map(d.pecas.map((v) => [v.id, v]));
   if (itens.size !== d.pecas.length ||
       selo([...itens.keys()].sort()) !== selo(Object.keys(baseline.pecas).filter((k) => baseline.pecas[k].estado === 'prevista').sort())) {
@@ -416,7 +439,8 @@ export async function auditarLote(root, lote, opts) {
     const t = selo([v.trilha]);
     const aut = confirmar('autor', v.id, selo({ peca: v.hash, inicio: i.hash }), (e) => selo(e.trilhas) === t && e.seq > i.seq);
     confirmar('revisao', v.id, selo({ peca: v.hash, autoria: aut.hash }),
-      (e) => selo(e.trilhas) === t && (!ctx.revisaoIndependente || aut.ator !== e.ator) && texto(e.dados.nota) && e.seq > aut.seq);
+      (e) => selo(e.trilhas) === t && (!ctx.revisaoIndependente || !mesmaPessoa(hist.conf, aut.ator, e.ator)) &&
+        texto(e.dados.nota) && e.seq > aut.seq);
   }
   const revs = sessoes.filter((e) => e.tipo === 'revisao' && usado.has(e.hash));
   confirmar('coordenacao', ctx.trabalho.id, selo({

@@ -1,0 +1,162 @@
+{
+  "versao": 1,
+  "id": "laudo-pericial-judicial",
+  "titulo": "Laudo pericial judicial de engenharia ou arquitetura (perito do juízo, processo civil)",
+  "alcance": "Requisitos legais do laudo do perito nomeado pelo juízo em processo civil e controles da CONFENGE. Não cobre parecer de assistente técnico, perícia criminal, trabalhista ou arbitral. A aplicabilidade das normas técnicas ao objeto continua sendo decisão fundamentada do perito.",
+  "fontes": {
+    "CPC": {
+      "titulo": "Lei nº 13.105/2015 — Código de Processo Civil",
+      "localizador": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Texto compilado do Planalto. Os arts. 144, 145, 148, 156 a 158 e 464 a 480 não trazem alteração pela Lei nº 15.479/2026 citada no cabeçalho."
+    },
+    "L5194": {
+      "titulo": "Lei nº 5.194/1966 — exercício da engenharia, arquitetura e agronomia",
+      "localizador": "https://www.planalto.gov.br/ccivil_03/leis/l5194.htm",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Texto compilado do Planalto. Para arquitetos e urbanistas prevalece a Lei nº 12.378/2010."
+    },
+    "L6496": {
+      "titulo": "Lei nº 6.496/1977 — Anotação de Responsabilidade Técnica (ART)",
+      "localizador": "https://www.planalto.gov.br/ccivil_03/leis/l6496.htm",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Texto compilado do Planalto. A resolução do Confea que disciplina a ART não foi conferida nesta versão."
+    },
+    "L12378": {
+      "titulo": "Lei nº 12.378/2010 — arquitetura e urbanismo, CAU e RRT",
+      "localizador": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Texto compilado do Planalto."
+    },
+    "CNJ65": {
+      "titulo": "Resolução CNJ nº 65/2008 — numeração única de processos",
+      "localizador": "https://atos.cnj.jus.br/atos/detalhar/119",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Usada só para conferir o dígito verificador (módulo 97) do número do processo."
+    },
+    "CONFENGE": {
+      "titulo": "Controle interno da CONFENGE",
+      "localizador": "engcad/AGENTS.md — acervo normas/ como universo controlado",
+      "conferidoEm": "2026-12-05",
+      "situacao": "Boa prática da organização, não exigência legal. Pode ser revista pela diretoria técnica."
+    }
+  },
+  "requisitos": [
+    {
+      "id": "LPJ-01",
+      "fonte": "CNJ65",
+      "dispositivo": "art. 1º, § 2º, e anexo VIII",
+      "exigencia": "Identificar o processo pelo número único com dígito verificador válido, o juízo e a decisão de nomeação.",
+      "verificacao": "processo"
+    },
+    {
+      "id": "LPJ-02",
+      "fonte": "CPC",
+      "dispositivo": "arts. 148, II, 144, 145 e 467",
+      "texto": "Aplicam-se os motivos de impedimento e de suspeição: [...] II - aos auxiliares da justiça. O perito pode escusar-se ou ser recusado por impedimento ou suspeição.",
+      "exigencia": "Conferir e registrar a inexistência de impedimento e suspeição do perito antes de aceitar e antes de entregar o laudo.",
+      "verificacao": "imparcialidade"
+    },
+    {
+      "id": "LPJ-03",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, I",
+      "texto": "a exposição do objeto da perícia",
+      "exigencia": "Expor o objeto da perícia tal como designado pelo juízo.",
+      "verificacao": "secao:objeto"
+    },
+    {
+      "id": "LPJ-04",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, II",
+      "texto": "a análise técnica ou científica realizada pelo perito",
+      "exigencia": "Apresentar a análise técnica realizada, separando constatação, ensaio, documento e inferência.",
+      "verificacao": "secao:analise"
+    },
+    {
+      "id": "LPJ-05",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, III",
+      "texto": "a indicação do método utilizado, esclarecendo-o e demonstrando ser predominantemente aceito pelos especialistas da área do conhecimento da qual se originou",
+      "exigencia": "Indicar e esclarecer o método, com as referências técnicas que o sustentam e a demonstração de que é predominantemente aceito.",
+      "verificacao": "metodo"
+    },
+    {
+      "id": "LPJ-06",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, IV, e arts. 469 e 470",
+      "texto": "resposta conclusiva a todos os quesitos apresentados pelo juiz, pelas partes e pelo órgão do Ministério Público",
+      "exigencia": "Responder conclusivamente a todos os quesitos, inclusive suplementares. Só o juiz indefere quesito; resposta prejudicada remete ao quesito que a prejudica.",
+      "verificacao": "quesitos"
+    },
+    {
+      "id": "LPJ-07",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, § 1º",
+      "texto": "No laudo, o perito deve apresentar sua fundamentação em linguagem simples e com coerência lógica, indicando como alcançou suas conclusões.",
+      "exigencia": "Fundamentação em linguagem simples, coerente e com o caminho até cada conclusão. Exige leitura humana.",
+      "verificacao": "revisao:linguagemSimplesECoerente"
+    },
+    {
+      "id": "LPJ-08",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, § 2º",
+      "texto": "É vedado ao perito ultrapassar os limites de sua designação, bem como emitir opiniões pessoais que excedam o exame técnico ou científico do objeto da perícia.",
+      "exigencia": "Não ultrapassar a designação nem emitir opinião pessoal, inclusive juízo jurídico sobre culpa ou direito. Exige leitura humana.",
+      "verificacao": "revisao:dentroDaDesignacao"
+    },
+    {
+      "id": "LPJ-09",
+      "fonte": "CPC",
+      "dispositivo": "art. 466, § 2º, e art. 474",
+      "texto": "O perito deve assegurar aos assistentes das partes o acesso e o acompanhamento das diligências e dos exames que realizar, com prévia comunicação, comprovada nos autos, com antecedência mínima de 5 (cinco) dias.",
+      "exigencia": "Cada diligência comunicada com no mínimo 5 dias de antecedência, com a comprovação nos autos identificada.",
+      "verificacao": "diligencias"
+    },
+    {
+      "id": "LPJ-10",
+      "fonte": "CPC",
+      "dispositivo": "arts. 465, caput, 476 e 477, caput",
+      "texto": "O perito protocolará o laudo em juízo, no prazo fixado pelo juiz, pelo menos 20 (vinte) dias antes da audiência de instrução e julgamento.",
+      "exigencia": "Entregar no prazo fixado, com no máximo uma prorrogação deferida, e pelo menos 20 dias antes da audiência designada.",
+      "verificacao": "prazo"
+    },
+    {
+      "id": "LPJ-11",
+      "fonte": "CPC",
+      "dispositivo": "art. 473, § 3º",
+      "exigencia": "Planilhas, plantas, fotografias e demais elementos que instruem o laudo identificados e citados no texto.",
+      "verificacao": "anexos"
+    },
+    {
+      "id": "LPJ-12",
+      "fonte": "L5194",
+      "dispositivo": "arts. 13 e 14 (Lei nº 12.378/2010 para arquitetos)",
+      "texto": "Nos trabalhos gráficos, especificações, orçamentos, pareceres, laudos e atos judiciais ou administrativos, é obrigatória além da assinatura [...] a menção explícita do título do profissional que os subscrever e do número da carteira",
+      "exigencia": "Assinatura com nome, título profissional, conselho, número de registro e UF.",
+      "verificacao": "assinatura"
+    },
+    {
+      "id": "LPJ-13",
+      "fonte": "L6496",
+      "dispositivo": "arts. 1º e 2º (Lei nº 12.378/2010, art. 45, para RRT)",
+      "texto": "Todo contrato, escrito ou verbal, para a execução de obras ou prestação de quaisquer serviços profissionais referentes à Engenharia, à Arquitetura e à Agronomia fica sujeito à \"Anotação de Responsabilidade Técnica\" (ART).",
+      "exigencia": "ART registrada no CREA (engenharia) ou RRT no CAU (arquitetura) para o serviço pericial, com número indicado.",
+      "verificacao": "responsabilidade"
+    },
+    {
+      "id": "LPJ-14",
+      "fonte": "CONFENGE",
+      "dispositivo": "acervo normas/",
+      "exigencia": "Decisão fundamentada de aplicabilidade para cada norma do acervo controlado. Norma aplicável indica os itens usados. Norma citada no método precisa estar no acervo, com a mesma edição.",
+      "verificacao": "normas"
+    },
+    {
+      "id": "LPJ-15",
+      "fonte": "CONFENGE",
+      "dispositivo": "revisão técnica independente",
+      "exigencia": "Revisão por profissional distinto do perito antes do protocolo, com nota e data, atestando os itens de leitura humana.",
+      "verificacao": "revisao"
+    }
+  ]
+}
