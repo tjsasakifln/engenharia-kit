@@ -45,6 +45,7 @@ Cada trabalho recebe um `AGENTS.md` e a skill `engenharia` em `.agents/skills/` 
 | `pacote <código>` | Monta `pacotes/<código>/` em área intermediária verificada. Não substitui um pacote existente nem aceita código que só difira por maiúsculas. |
 | `verificar-pacote <código> [--hash …]` | Compara artefatos, manifesto e o aviso de não autorização do `README.md`. O selo, se fornecido de fonte independente, é comparado à versão esperada. Sem `--hash`, o manifesto interno não tem assinatura e só comprova coerência da pasta. |
 | `producao --help` | Acessa as etapas controladas, verificação independente e histórico de remessa, substituição e revogação. |
+| `laudo modelo` / `laudo verificar --acervo <normas>` | Conformidade legal e normativa do laudo pericial judicial: requisito a requisito, com o local no laudo onde cada um é atendido. [Guia](docs/laudo-pericial.md) |
 | `atualizar` | Sincroniza somente as cópias gerenciadas da skill. Preserva alterações locais, manifesto, modelos, insumos e entregas. |
 
 Use `--dir` para indicar a pasta do trabalho. Em `init` ele indica a pasta-pai, que deve existir.
